@@ -25,6 +25,8 @@
     />
     <meta property="og:type" content="website" />
     <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" href="assets/css/feedback-report.css" />
+    <link rel="stylesheet" href="assets/css/feedback.css" />
     <style>
       /* Editor Notes Newsletter Styling */
       .editor-notes {
@@ -104,7 +106,7 @@
     </noscript>
   </head>
 
-  <body class="page-template has-hero-banner">
+  <body class="page-template has-hero-banner" data-page="index">
     <header class="top js-header">
       <a class="logo" href="index.html">
         <img src="assets/images/botanic.jpg" alt="Bushwhackers @ the Botanic">
@@ -139,6 +141,9 @@
           </li>
           <li>
             <a href="#" class="js-account-chip" role="button">Connect</a>
+          </li>
+          <li class="nav-admin-only">
+            <a href="feedback.html" target="_self">Reports</a>
           </li>
         </ul>
       </nav>
@@ -223,6 +228,9 @@
     <script src="assets/js/config/app-config.js"></script>
     <script src="assets/js/utils/brief-message.js"></script>
     <script src="assets/js/utils/account-session.js"></script>
+    <script src="assets/js/utils/api-client.js"></script>
+    <script src="assets/js/config/feedback-config.js"></script>
+    <script src="assets/js/components/feedback-report.js"></script>
     <script src="assets/js/config/outings-config.js"></script>
     <script src="assets/js/utils/bgs-data.js"></script>
     <script src="assets/js/utils/formatters.js"></script>

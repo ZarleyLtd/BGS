@@ -2,7 +2,7 @@
 // network-first for same-origin GET, cache fallback when offline. Other origins
 // (bgs-api, golfapp-api, Supabase Storage) are never cached here.
 // Bump CACHE whenever SHELL changes or a page gains a JS/CSS file.
-var CACHE = 'bgs-shell-v1';
+var CACHE = 'bgs-shell-v4';
 var SHELL = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ var SHELL = [
   './leaderboard.html',
   './handicap-history.html',
   './gallery.html',
+  './feedback.html',
   './manifest.json',
   './assets/css/style.css',
   './assets/css/jp-logo.css',
@@ -19,6 +20,8 @@ var SHELL = [
   './assets/css/confirm-dialog.css',
   './assets/css/account.css',
   './assets/css/gallery.css',
+  './assets/css/feedback-report.css',
+  './assets/css/feedback.css',
   './assets/icons/icon.svg',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
@@ -28,6 +31,7 @@ var SHELL = [
   './assets/js/config/app-config.js',
   './assets/js/config/gallery-config.js',
   './assets/js/config/outings-config.js',
+  './assets/js/config/feedback-config.js',
   './assets/js/utils/pwa.js',
   './assets/js/utils/account-session.js',
   './assets/js/utils/api-client.js',
@@ -42,11 +46,13 @@ var SHELL = [
   './assets/js/utils/leaderboard-shared.js',
   './assets/js/utils/nav-active.js',
   './assets/js/components/editor-notes.js',
+  './assets/js/components/feedback-report.js',
   './assets/js/components/gallery-upload.js',
   './assets/js/components/image-lightbox.js',
   './assets/js/components/jp-logo.js',
   './assets/js/components/next-outing.js',
   './assets/js/components/scorecard-photo-upload.js',
+  './assets/js/pages/feedback.js',
   './assets/js/pages/gallery.js',
   './assets/js/pages/handicap-history.js',
   './assets/js/pages/leaderboard.js',

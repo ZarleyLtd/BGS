@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en-gb">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Reports - Bushwhackers @ the Botanic</title>
+    <meta name="theme-color" content="#474747" />
+    <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+    <link rel="manifest" href="manifest.json" />
+    <script src="assets/js/utils/pwa.js"></script>
+    <meta name="description" content="Bug and idea reports sent with the BGS report button." />
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" href="assets/css/feedback-report.css" />
+    <link rel="stylesheet" href="assets/css/feedback.css" />
+  </head>
+
+  <body class="page-template has-hero-banner" data-page="feedback">
+    <header class="top js-header">
+      <a class="logo" href="index.html">
+        <img src="assets/images/botanic.jpg" alt="Bushwhackers @ the Botanic" width="768" height="920">
+      </a>
+      <nav class="navbar js-navbar">
+        <button class="navbar__toggle js-toggle" aria-label="Menu" aria-haspopup="true" aria-expanded="false">
+          <span class="navbar__toggle-box">
+            <span class="navbar__toggle-inner">Menu</span>
+          </span>
+        </button>
+        <ul class="navbar__menu">
+          <li>
+            <a href="index.html" target="_self">Home</a>
+          </li>
+          <li>
+            <a href="outings-2026.html" target="_self">Outings for 2026</a>
+          </li>
+          <li>
+            <a href="scorecard.html" target="_self">Scorecard</a>
+          </li>
+          <li>
+            <a href="scorecard-sidescroll.html" target="_self">Scorecard Side-Scroll</a>
+          </li>
+          <li>
+            <a href="leaderboard.html" target="_self">Leaderboard</a>
+          </li>
+          <li>
+            <a href="handicap-history.html" target="_self">Handicap History</a>
+          </li>
+          <li>
+            <a href="gallery.html" target="_self">Gallery</a>
+          </li>
+          <li>
+            <a href="#" class="js-account-chip" role="button">Connect</a>
+          </li>
+          <li class="nav-admin-only">
+            <a href="feedback.html" target="_self">Reports</a>
+          </li>
+        </ul>
+      </nav>
+    </header>
+    <main class="page has-hero-banner">
+      <article class="content">
+        <div class="hero hero--banner">
+          <figure class="hero__image">
+            <div class="hero__image-wrapper">
+              <img
+                src="assets/images/golfBanner.jpg"
+                loading="eager"
+                alt="Golf course"
+              />
+            </div>
+          </figure>
+          <header class="hero__content hero__content--overlay">
+            <div class="wrapper">
+              <h1>Reports</h1>
+            </div>
+          </header>
+        </div>
+        <div class="entry-wrapper content__entry">
+          <section class="wrapper fb-page" id="feedbackPage">
+            <p id="feedbackIntro">Bugs and ideas sent with the report button, newest first.</p>
+            <label class="fb-page__filter">Status <select id="feedbackStatus" class="fb-page__select"><option value="all">All</option></select></label>
+            <div id="feedbackList"><div class="fb-page__empty">Loading reports…</div></div>
+            <p class="fb-page__more"><button type="button" id="feedbackMore" class="bgs-btn" hidden>Show older reports</button></p>
+          </section>
+          <section class="wrapper fb-gate" id="feedbackGate" hidden>
+            <h2>Connect to continue</h2>
+            <p>Reports are only for connected players.</p>
+            <p><button type="button" class="bgs-btn bgs-btn--primary js-account-chip">Connect</button></p>
+          </section>
+        </div>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrapper">
+        <nav class="footer__nav">
+          <ul>
+            <li>
+              <a href="outings-2026.html" class="al" target="_self">Outings for 2026</a>
+            </li>
+            <li>
+              <a href="scorecard.html" class="al" target="_self">Scorecard</a>
+            </li>
+            <li>
+              <a href="leaderboard.html" class="al" target="_self">Leaderboard</a>
+            </li>
+          </ul>
+        </nav>
+        <div class="footer__copyright">
+          <p>
+            Created by <button type="button" class="jp-logo" style="--jp-logo-color: #169179" aria-label="JP logo: tap to replay its animation"><img src="assets/icons/jpLogo-white-rotated-2000.png" alt="JP"></button>
+          </p>
+        </div>
+        <button id="backToTop" class="footer__bttop" aria-label="Back to top" title="Back to top">
+          <svg width="20" height="20" viewBox="0 0 24 24">
+            <path d="M8 6L12 2L16 6" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M12 2V22" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+    </footer>
+    <script defer="defer" src="assets/js/scripts.min.js"></script>
+    <script>
+      window.themeMenuConfig = {
+        mobileMenuMode: "overlay",
+        animationSpeed: 300,
+        submenuWidth: "auto",
+        doubleClickTime: 500,
+        mobileMenuExpandableSubmenus: true,
+        relatedContainerForOverlayMenuSelector: ".top",
+      };
+    </script>
+    <script src="assets/js/utils/nav-active.js"></script>
+    <script src="assets/js/components/jp-logo.js"></script>
+    <script src="assets/js/config/app-config.js"></script>
+    <script src="assets/js/utils/brief-message.js"></script>
+    <script src="assets/js/utils/confirm-dialog.js"></script>
+    <script src="assets/js/utils/account-session.js"></script>
+    <script src="assets/js/utils/api-client.js"></script>
+    <script src="assets/js/config/feedback-config.js"></script>
+    <script src="assets/js/components/feedback-report.js"></script>
+    <script src="assets/js/pages/feedback.js"></script>
+  </body>
+</html>

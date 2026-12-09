@@ -48,7 +48,24 @@ Actions used: `previewInvite`, `registerAccount`, `connectAccount`, `whoAmI`, `s
 
 Invites and reset codes are issued in theGolfApp by the captain or an admin. Botanic's `societies.website_url` is this
 site, so player invite links arrive here as `?invite=<code>`, and player reset messages say "Connect → Forgot password".
-`bgs-api` doesn't read sessions yet: accounts are identity only (the scorecard defaults to your player).
+Apart from the feedback actions below, `bgs-api` doesn't read sessions: accounts are identity only (the scorecard
+defaults to your player).
+
+## Feedback reports
+
+Bugs and ideas from the report button (spec: `cursor-sites-shared/feedback/FEEDBACK_REPORT.md`), in
+`supabase/functions/bgs-api/feedback.ts`. POST only. These actions need the theGolfApp session: `ApiClient.post` sends
+`sessionToken` (from `AccountSession.token()`) beside `action` and `data`, and bgs-api checks it against
+`thegolfapp.sessions`. Errors: 401 `errorCode: "AUTH_REQUIRED"`, 403 `"FORBIDDEN"`, 429 `"RATE_LIMITED"`.
+Stored in `thegolfapp.bgs_feedback_reports`; pictures in the private bucket `bgs-feedback`.
+
+| Action | Who | Data → result |
+|--------|-----|---------------|
+| `submitFeedback` | admins (`mayReport`) | `kind` (`bug`/`idea`), `description` (≤ 5,000), `page`, `url` (secret parameters removed), `appVersion`, `context` (≤ 30 KB), `pageText` (≤ 60 KB), `images[]: { base64, mimeType }` (≤ 3, ≤ 1 MB each) → `{ id }`. 30 an hour per account. |
+| `listFeedback` | connected: own reports; admin: all (`mine: true` for own) | `status` (or `all`), `before`, `limit` → `{ reports[], counts, nextBefore, canReport, canReview }` |
+| `getFeedback` | the reporter, an admin | `id` → `{ report }` with `context`, `pageText`, `images[]: { url }` (signed, 1 hour) |
+| `setFeedbackStatus` | admin | `id`, `status` (`new`/`planned`/`done`/`declined`/`duplicate`), optional `reviewNote`, `planRef`, `duplicateOf` (required for `duplicate`) |
+| `deleteFeedback` | admin; the reporter while `new` | `id`; deletes the pictures too |
 
 ## Score object (camelCase)
 

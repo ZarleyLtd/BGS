@@ -19,6 +19,10 @@ const ApiClient = {
         action: action,
         data: data,
       };
+      // The theGolfApp session (utils/account-session.js), for actions that need to know who is asking.
+      const sessionToken =
+        typeof AccountSession !== "undefined" && AccountSession.token ? AccountSession.token() : "";
+      if (sessionToken) requestData.sessionToken = sessionToken;
 
       const formData = new URLSearchParams();
       formData.append("data", JSON.stringify(requestData));
@@ -54,6 +58,10 @@ const ApiClient = {
             resolve(result);
           } else if (result && result.error) {
             const error = new Error(result.error);
+            if (result.errorCode) error.code = result.errorCode;
+            if (result.errorCode === "AUTH_REQUIRED" && sessionToken && AccountSession.expire) {
+              AccountSession.expire();
+            }
             if (result.debug) {
               error.debug = result.debug;
               error.response = result;

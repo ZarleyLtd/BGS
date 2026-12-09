@@ -35,9 +35,23 @@ There are no automated tests.
 - **No duplication:** put common code in `utils/` or `components/`, never copy it between pages. When changing behaviour, update the shared utils or components first, then the page modules.
 - **Backend:** `supabase/functions/bgs-api`. The API contract is in `docs/SUPABASE_API_CONTRACT.md`. Responses are `{ success, ... }` or `{ success: false, error }`. POST accepts form-encoded `data=<json>` (legacy Apps Script compatible) or JSON `{action, data}`. `saveScore` needs an existing outing for that date and course.
 - **User accounts:** these are theGolfApp accounts. `utils/account-session.js` (the Connect chip in the header on every page) calls theGolfApp's `golfapp-api` (`AppConfig.accountsApiUrl`) for society `botanic`, so registering here creates a theGolfApp account linked to a Botanic player. The captain and admins issue invites and reset codes in theGolfApp. Botanic's `societies.website_url` is this site, so those links arrive here as `?invite=<code>`. Players always connect here; don't add account management pages to BGS. For now accounts are identity only: the scorecard defaults to your player, and nothing is locked.
-- **Installable app (PWA):** `manifest.json`, `sw.js` and `assets/icons/` (generated from `assets/images/botanic.jpg` on its `#474747` background). Every production page has the theme-color, icon, apple-touch-icon and manifest tags plus `assets/js/utils/pwa.js` straight after its `<title>`. Copy those to any new page. `sw.js` precaches the pages and their JS and CSS. When a page gains a JS or CSS file, or a page is added, add it to `SHELL` and bump `CACHE` (`bgs-shell-vN`). A missing file makes the whole precache fail.
+- **Installable app (PWA):** `manifest.json`, `sw.js` and `assets/icons/` (generated from `assets/images/botanic.jpg` on its `#474747` background). Every production page has the theme-color, icon, apple-touch-icon and manifest tags plus `assets/js/utils/pwa.js` straight after its `<title>`. Copy those to any new page. Every production page also has `body[data-page]`, the two feedback stylesheets and the report button's scripts (see *Feedback reports*). `sw.js` precaches the pages and their JS and CSS. When a page gains a JS or CSS file, or a page is added, add it to `SHELL` and bump `CACHE` (`bgs-shell-vN`). A missing file makes the whole precache fail.
 - **Legacy:** `backend/code.gs` (Google Apps Script plus Sheets) and `scripts/migrate-sheets-to-supabase.mjs` (the old `bgs` schema) are deprecated. Don't use them unless asked.
 - `rnrREADME.md` belongs to another project and is kept for reference. **Do not change it.**
+
+## Feedback reports
+
+The shared CursorSites report button (spec `../cursor-sites-shared/feedback/FEEDBACK_REPORT.md`). The `feedback-review` skill reviews the reports.
+
+- **Table:** `thegolfapp.bgs_feedback_reports` on Supabase project `yzyipxvlsoxfphwobfkb` (migration `20261209205448_bgs_feedback_reports.sql`). BGS has no schema of its own, so its table lives in `thegolfapp` under a `bgs_` name. It is **not** theGolfApp's `thegolfapp.feedback_reports`; never read or write that one from here.
+- **Bucket:** `bgs-feedback` (private; `<reportId>/<n>.jpg`).
+- **Tenant:** none. Every report is about the Botanic site, and there's no society column.
+- **Reporters** are theGolfApp accounts: `ApiClient.post` sends `sessionToken`, and `readActor()` in `supabase/functions/bgs-api/feedback.ts` checks it against `thegolfapp.sessions`. `reporter_handle` is the theGolfApp nickname.
+- **Who may report:** admins only. `mayReport()` in `supabase/functions/bgs-api/feedback.ts` and `canReport()` in `assets/js/config/feedback-config.js` must agree.
+- **Reports page:** `feedback.html` + `assets/js/pages/feedback.js`, linked as **Reports** after Connect in the header menu (`li.nav-admin-only`, hidden unless `body.account-admin`). It's open to connected accounts: reporters see their own reports and admins see all of them.
+- **Client files:** `assets/js/components/feedback-report.js`, `assets/css/feedback-report.css` and `assets/js/vendor/modern-screenshot.js` are synced by `../cursor-sites-shared/scripts/sync-ui.ps1`; never edit them here. The BGS theme and the Reports page styles are in `assets/css/feedback.css`, linked after `style.css` on every page.
+- **Page → files** (`page` is `body[data-page]`): `<name>` is `<name>.html`. Page scripts are in `assets/js/pages/<name>.js` where one exists (`gallery`, `handicap-history`, `leaderboard`, `scorecard`, `scorecard-sidescroll`, `feedback`). `index` and `outings-2026` use inline scripts plus `assets/js/components/` (`next-outing.js`, `editor-notes.js`). Shared code is in `assets/js/utils/` and `assets/js/components/`.
+- **Local review files** go in `.feedback/` (git-ignored).
 
 ## Gallery holding photos
 
