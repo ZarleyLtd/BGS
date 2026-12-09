@@ -1093,6 +1093,7 @@ const LeaderboardPage = {
         '</div>';
 
       this.setupCircularCarousel(container);
+      this.lazyLoadThumbs(container);
 
       // --- Interactions (match theGolfApp) ---
       container.querySelectorAll('.lb-carousel-panel:not(.lb-carousel-panel--clone) .lb-outing-row').forEach(row => {
@@ -1129,7 +1130,7 @@ const LeaderboardPage = {
         const thumb = e.target && e.target.closest && e.target.closest('.lb-scorecard-thumb');
         if (thumb) {
           e.stopPropagation();
-          if (typeof ImageLightbox !== 'undefined') ImageLightbox.open(thumb.src);
+          if (typeof ImageLightbox !== 'undefined') ImageLightbox.open(thumb.getAttribute('data-src') || thumb.src);
           return;
         }
 
@@ -1644,12 +1645,44 @@ const LeaderboardPage = {
    */
   buildPhotoCellHtml: function(sc, tag, cssClass) {
     const url = sc && sc.imageUrl ? String(sc.imageUrl) : '';
-    // No loading="lazy": the theme hides img[loading] via opacity until ImageLoader
-    // marks it, which runs before these dynamically rendered rows exist.
+    // The photo goes in data-src and loads only when its row comes near the screen
+    // (lazyLoadThumbs): the photos are full size, and most rows are in carousel panels
+    // off to the side. No loading="lazy": the theme hides img[loading] via opacity until
+    // ImageLoader marks it, which runs before these dynamically rendered rows exist.
     const inner = url
-      ? '<img class="lb-scorecard-thumb" src="' + this.escapeHtml(url) + '" alt="Scorecard photo" title="View scorecard photo">'
+      ? '<img class="lb-scorecard-thumb" src="' + this.BLANK_THUMB + '" data-src="' + this.escapeHtml(url) +
+        '" alt="Scorecard photo" title="View scorecard photo">'
       : '';
     return '<' + tag + ' class="' + cssClass + '">' + inner + '</' + tag + '>';
+  },
+
+  /** Transparent 1x1 GIF: the thumbnail's src until its photo loads. */
+  BLANK_THUMB: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+
+  /**
+   * Give each scorecard thumbnail in container its photo (data-src) once it comes within 200px
+   * of the screen. Thumbnails in collapsed rows or carousel panels out of view never intersect,
+   * so their photos aren't downloaded until they are shown.
+   */
+  lazyLoadThumbs: function(container) {
+    const thumbs = container.querySelectorAll('img.lb-scorecard-thumb[data-src]');
+    const load = img => {
+      const src = img.getAttribute('data-src');
+      if (src && img.getAttribute('src') !== src) img.src = src;
+    };
+    if (typeof IntersectionObserver === 'undefined') {
+      thumbs.forEach(load);
+      return;
+    }
+    if (this.thumbObserver) this.thumbObserver.disconnect();
+    this.thumbObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        load(entry.target);
+        this.thumbObserver.unobserve(entry.target);
+      });
+    }, { rootMargin: '200px' });
+    thumbs.forEach(img => this.thumbObserver.observe(img));
   },
 
   formatNumber: function(num) {
