@@ -65,14 +65,14 @@
   color: var(--headings-color, inherit);
 }
 
-.account-dialog__label {
+.account-dialog .account-dialog__label {
   display: block;
   margin: 0 0 0.8rem;
   font-size: 0.9rem;
   font-weight: 600;
 }
 
-.account-dialog__input {
+.account-dialog .account-dialog__input {
   display: block;
   width: 100%;
   box-sizing: border-box;
