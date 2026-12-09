@@ -34,6 +34,7 @@ There are no automated tests.
 - **Script load order in each HTML page:** config → utils → components → pages → main.js.
 - **No duplication:** put common code in `utils/` or `components/`, never copy it between pages. When changing behaviour, update the shared utils or components first, then the page modules.
 - **Backend:** `supabase/functions/bgs-api`. The API contract is in `docs/SUPABASE_API_CONTRACT.md`. Responses are `{ success, ... }` or `{ success: false, error }`. POST accepts form-encoded `data=<json>` (legacy Apps Script compatible) or JSON `{action, data}`. `saveScore` needs an existing outing for that date and course.
+- **User accounts:** these are theGolfApp accounts. `utils/account-session.js` (the Connect chip in the header on every page) calls theGolfApp's `golfapp-api` (`AppConfig.accountsApiUrl`) for society `botanic`, so registering here creates a theGolfApp account linked to a Botanic player. The captain and admins issue invites and reset codes in theGolfApp. Botanic's `societies.website_url` is this site, so those links arrive here as `?invite=<code>`. Players always connect here; don't add account management pages to BGS. For now accounts are identity only: the scorecard defaults to your player, and nothing is locked.
 - **Legacy:** `backend/code.gs` (Google Apps Script plus Sheets) and `scripts/migrate-sheets-to-supabase.mjs` (the old `bgs` schema) are deprecated. Don't use them unless asked.
 - `rnrREADME.md` belongs to another project and is kept for reference. **Do not change it.**
 
