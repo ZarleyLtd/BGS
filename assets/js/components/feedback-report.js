@@ -329,6 +329,19 @@ var FeedbackReport = (function () {
   }
 
   /**
+   * Does el's content draw outside its own box? Then el being off screen says nothing about what it
+   * shows: Ierne Snooker's bracket track is as wide as its scrolled viewport, and its rounds overflow
+   * it sideways, so with the viewport scrolled far right the track is wholly off screen while the
+   * round in view is one of its children. Content that a clipping overflow keeps inside doesn't count.
+   */
+  function spillsOut(el) {
+    var cs = getComputedStyle(el);
+    var wide = el.scrollWidth > el.clientWidth + 1 && cs.overflowX === 'visible';
+    var tall = el.scrollHeight > el.clientHeight + 1 && cs.overflowY === 'visible';
+    return wide || tall;
+  }
+
+  /**
    * Mark what the copy would get wrong: sticky elements that are stuck (with the offset that puts
    * them where they are on screen), boxes scrolled inside the page (with their scroll offsets),
    * open modal <dialog>s (with their place on screen: the copy is not in the top layer) and items of
@@ -385,7 +398,8 @@ var FeedbackReport = (function () {
       var parent = el.parentElement;
       if (parent && parent !== document.body && el.firstChild && mayEmpty(el, parent)) {
         var box = el.getBoundingClientRect();
-        if (box.width && box.height && (box.bottom < 0 || box.top > vh || box.right < 0 || box.left > vw)) {
+        if (box.width && box.height && (box.bottom < 0 || box.top > vh || box.right < 0 || box.left > vw) &&
+            !spillsOut(el)) {
           // The layout size (the box on screen is after transforms such as scale), as the element's
           // own box-sizing measures it.
           var cs = getComputedStyle(el);
