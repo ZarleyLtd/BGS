@@ -1,0 +1,83 @@
+// Installable app service worker (Edison-style). Precaches the app shell,
+// network-first for same-origin GET, cache fallback when offline. Other origins
+// (bgs-api, golfapp-api, Supabase Storage) are never cached here.
+// Bump CACHE whenever SHELL changes or a page gains a JS/CSS file.
+var CACHE = 'bgs-shell-v1';
+var SHELL = [
+  './',
+  './index.html',
+  './outings-2026.html',
+  './scorecard.html',
+  './scorecard-sidescroll.html',
+  './leaderboard.html',
+  './handicap-history.html',
+  './gallery.html',
+  './manifest.json',
+  './assets/css/style.css',
+  './assets/css/jp-logo.css',
+  './assets/css/brief-message.css',
+  './assets/css/confirm-dialog.css',
+  './assets/css/account.css',
+  './assets/css/gallery.css',
+  './assets/icons/icon.svg',
+  './assets/icons/icon-192.png',
+  './assets/icons/icon-512.png',
+  './assets/images/botanic.jpg',
+  './assets/js/scripts.min.js',
+  './assets/js/main.js',
+  './assets/js/config/app-config.js',
+  './assets/js/config/gallery-config.js',
+  './assets/js/config/outings-config.js',
+  './assets/js/utils/pwa.js',
+  './assets/js/utils/account-session.js',
+  './assets/js/utils/api-client.js',
+  './assets/js/utils/bgs-data.js',
+  './assets/js/utils/brief-message.js',
+  './assets/js/utils/confirm-dialog.js',
+  './assets/js/utils/courses-loader.js',
+  './assets/js/utils/formatters.js',
+  './assets/js/utils/handicap-rules.js',
+  './assets/js/utils/image-compress.js',
+  './assets/js/utils/image-loader.js',
+  './assets/js/utils/leaderboard-shared.js',
+  './assets/js/utils/nav-active.js',
+  './assets/js/components/editor-notes.js',
+  './assets/js/components/gallery-upload.js',
+  './assets/js/components/image-lightbox.js',
+  './assets/js/components/jp-logo.js',
+  './assets/js/components/next-outing.js',
+  './assets/js/components/scorecard-photo-upload.js',
+  './assets/js/pages/gallery.js',
+  './assets/js/pages/handicap-history.js',
+  './assets/js/pages/leaderboard.js',
+  './assets/js/pages/scorecard.js',
+  './assets/js/pages/scorecard-sidescroll.js'
+];
+
+self.addEventListener('install', function (event) {
+  event.waitUntil(caches.open(CACHE).then(function (cache) {
+    return cache.addAll(SHELL);
+  }));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', function (event) {
+  event.waitUntil(caches.keys().then(function (keys) {
+    return Promise.all(keys.filter(function (key) { return key !== CACHE; }).map(function (key) {
+      return caches.delete(key);
+    }));
+  }));
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', function (event) {
+  var url = new URL(event.request.url);
+  if (url.origin !== self.location.origin || event.request.method !== 'GET') return;
+  event.respondWith(fetch(event.request).then(function (response) {
+    var copy = response.clone();
+    caches.open(CACHE).then(function (cache) { cache.put(event.request, copy); });
+    return response;
+  }).catch(function () {
+    return caches.match(event.request);
+  }));
+});
