@@ -38,6 +38,18 @@ Query parameter `action` is required. Additional parameters are passed as query 
 
 Removed from this API (BGS site no longer uses them): `getFixtures`, `getHandicaps`, `getLeagueCells`, `getConfigKvRows`.
 
+## User accounts (not `bgs-api`)
+
+Accounts are **theGolfApp accounts**. Connect, Register, Reset password, invite links and Sign out call theGolfApp's
+Edge Function **`golfapp-api`** (`AppConfig.accountsApiUrl`) with `societyId: "botanic"`, from
+`assets/js/utils/account-session.js`. Registering on BGS creates a theGolfApp account linked to a Botanic player.
+Actions used: `previewInvite`, `registerAccount`, `connectAccount`, `whoAmI`, `signOut`, `resetPassword`,
+`redeemInvite`. Their contract is theGolfApp's `docs/SUPABASE_API_CONTRACT.md` → *Accounts and roles*.
+
+Invites and reset codes are issued in theGolfApp by the captain or an admin. Botanic's `societies.website_url` is this
+site, so player invite links arrive here as `?invite=<code>`, and player reset messages say "Connect → Forgot password".
+`bgs-api` doesn't read sessions yet: accounts are identity only (the scorecard defaults to your player).
+
 ## Score object (camelCase)
 
 Matches the legacy sheet/API: `playerId`, `playerName`, `course`, `date` (YYYY-MM-DD), `handicap`, `holes` (length 18, `""` or stroke count), `holePoints`, `totalScore`, `totalPoints`, `outScore`, `outPoints`, `inScore`, `inPoints`, `back6Score`, `back6Points`, `back3Score`, `back3Points`, `timestamp` (ISO). `playerId` is the canonical foreign key into `players`; clients should prefer it over `playerName` for visitor/handicap lookups.

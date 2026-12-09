@@ -219,6 +219,28 @@ const ScorecardPage = {
 
     // If user came from sidescroll with partly filled data, restore it (no submit)
     this.applyDraftFromSidescroll();
+
+    // Connected member: their player is the default Name (also when they connect on this page).
+    this.applySignedInPlayer();
+    if (typeof AccountSession !== 'undefined') {
+      window.addEventListener(AccountSession.EVENT_NAME, () => this.applySignedInPlayer());
+    }
+  },
+
+  /**
+   * Fill Name with the connected member's Botanic player when Name is still empty, then look up
+   * their handicap and any score already recorded, as leaving the Name field would.
+   */
+  applySignedInPlayer: async function() {
+    if (typeof AccountSession === 'undefined') return;
+    await AccountSession.ready();
+    const me = AccountSession.player();
+    const playerInput = document.getElementById('player-name');
+    if (!me || !me.playerName || !playerInput || playerInput.value.trim()) return;
+    playerInput.value = me.playerName;
+    this._lastPlayerNameKey = this.normalizeName(me.playerName);
+    this.fillHandicapFromPlayer();
+    this.checkForExistingScore();
   },
 
   /**
