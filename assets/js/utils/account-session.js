@@ -232,7 +232,8 @@
 
   /**
    * Open a modal card. opts: { title, headerAside (html, right of the title), body (html), submitLabel,
-   *   onSubmit(form, btn) -> Promise, footer (html), hideCancel (no Cancel/Close button) }
+   *   onSubmit(form, btn) -> Promise, footer (html), hideCancel (no Cancel/Close button),
+   *   className (extra class on the card) }
    */
   function openDialog(opts) {
     closeDialog();
@@ -243,7 +244,7 @@
     dialog.setAttribute('aria-modal', 'true');
     dialog.setAttribute('aria-labelledby', 'account-dialog-title');
     dialog.innerHTML =
-      '<form class="account-dialog__card" novalidate>' +
+      '<form class="account-dialog__card' + (opts.className ? ' ' + esc(opts.className) : '') + '" novalidate>' +
       '<div class="account-dialog__head">' +
       '<p id="account-dialog-title" class="account-dialog__title">' + esc(opts.title) + '</p>' +
       (opts.headerAside ? '<div class="account-dialog__aside">' + opts.headerAside + '</div>' : '') +
@@ -635,6 +636,7 @@
     if (document.body) {
       document.body.classList.toggle('account-signed-in', !!acc);
       document.body.classList.toggle('account-captain', !!(acc && isCaptain()));
+      document.body.classList.toggle('account-admin', !!(acc && isAdmin()));
     }
   }
 
@@ -667,7 +669,9 @@
     signOut: signOut,
     openConnect: openConnect,
     openRegister: openRegister,
-    openAccountMenu: openAccountMenu
+    openAccountMenu: openAccountMenu,
+    openDialog: openDialog,
+    closeDialog: closeDialog
   };
 
   if (document.readyState === 'loading') {

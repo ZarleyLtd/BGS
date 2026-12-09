@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { decode as base64Decode } from "https://deno.land/std@0.208.0/encoding/base64.ts";
+import * as Feedback from "./feedback.ts";
 
 /** BGS public site always uses this society in the shared `thegolfapp` schema. */
 const SOCIETY_ID = "botanic";
@@ -1078,6 +1079,9 @@ async function dispatchPost(
   req: Request,
 ) {
   const data = (body.data as Record<string, unknown>) || body;
+  if (Feedback.FEEDBACK_ACTIONS.has(action)) {
+    return await Feedback.dispatchFeedback(sb, action, body.sessionToken, data);
+  }
   if (action === "saveScore") return await saveScore(sb, data);
   if (action === "deleteScore") return await deleteScore(sb, data);
   if (action === "uploadScoreImage") return await uploadScoreImage(sb, data);
@@ -1147,6 +1151,13 @@ Deno.serve(async (req: Request) => {
   } catch (err) {
     if (err instanceof ClientError) {
       return jsonResponse({ success: false, error: err.message }, 400);
+    }
+    if (err instanceof Feedback.ApiError) {
+      const payload: Record<string, unknown> = { success: false, error: err.message };
+      if (err.status === 401) payload.errorCode = "AUTH_REQUIRED";
+      if (err.status === 403) payload.errorCode = "FORBIDDEN";
+      if (err.status === 429) payload.errorCode = "RATE_LIMITED";
+      return jsonResponse(payload, err.status);
     }
     const message = err instanceof Error ? err.message : String(err);
     return jsonResponse({ success: false, error: message }, 500);
