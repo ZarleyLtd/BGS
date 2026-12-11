@@ -65,6 +65,7 @@ Stored in `thegolfapp.bgs_feedback_reports`; pictures in the private bucket `bgs
 | `listFeedback` | connected: own reports; admin: all (`mine: true` for own) | `status` (or `all`), `before`, `limit` → `{ reports[], counts, nextBefore, canReport, canReview }` |
 | `getFeedback` | the reporter, an admin | `id` → `{ report }` with `context`, `pageText`, `images[]: { url }` (signed, 1 hour) |
 | `setFeedbackStatus` | admin | `id`, `status` (`new`/`planned`/`done`/`declined`/`duplicate`), optional `reviewNote`, `planRef`, `duplicateOf` (required for `duplicate`) |
+| `editFeedback` | admin; the reporter while `new` (otherwise 409) | `id`, optional `kind`, `description`, `images[]: { index, base64, mimeType }` (replaces the stored picture at that 0-based position with a marked copy, ≤ 1 MB), `addImages[]: { base64, mimeType }` (adds pictures after the stored ones, 3 in all). A key left out keeps its value → `report` as `getFeedback` returns it |
 | `deleteFeedback` | admin; the reporter while `new` | `id`; deletes the pictures too |
 
 ## Score object (camelCase)

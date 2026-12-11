@@ -2,7 +2,7 @@
 // network-first for same-origin GET, cache fallback when offline. Other origins
 // (bgs-api, golfapp-api, Supabase Storage) are never cached here.
 // Bump CACHE whenever SHELL changes or a page gains a JS/CSS file.
-var CACHE = 'bgs-shell-v4';
+var CACHE = 'bgs-shell-v5';
 var SHELL = [
   './',
   './index.html',
