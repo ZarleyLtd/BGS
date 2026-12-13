@@ -41,7 +41,7 @@ There are no automated tests.
 
 ## Feedback reports
 
-The shared CursorSites report button (spec `../cursor-sites-shared/feedback/FEEDBACK_REPORT.md`). The `feedback-review` skill reviews the reports.
+The shared CursorSites report button (spec `../cursor-sites-shared/feedback/FEEDBACK_REPORT.md`). The `jp-feedback-review` skill reviews the reports.
 
 - **Table:** `thegolfapp.bgs_feedback_reports` on Supabase project `yzyipxvlsoxfphwobfkb` (migration `20261209205448_bgs_feedback_reports.sql`). BGS has no schema of its own, so its table lives in `thegolfapp` under a `bgs_` name. It is **not** theGolfApp's `thegolfapp.feedback_reports`; never read or write that one from here.
 - **Bucket:** `bgs-feedback` (private; `<reportId>/<n>.jpg`).
