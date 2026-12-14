@@ -8,7 +8,7 @@ Split from [feedback-2026-12-14.md](feedback-2026-12-14.md) to be built as its o
 
 Decision made in review (by the reporter, mrjohnpower): copy nothing; filter by year (BGS shows the current year, theGolfApp gets a year picker). Settle the open questions below before building.
 
-Depends on item 1 of [feedback-2026-12-14.md](feedback-2026-12-14.md#item-1-next-outing-after-the-season-ends) (`getNextOuting` returning `lastOuting`), which should be built first.
+Builds on item 1 of [feedback-2026-12-14.md](feedback-2026-12-14.md#item-1-next-outing-after-the-season-ends) (`getNextOuting` returning `lastOuting`), built in b8884af.
 
 ---
 
@@ -32,6 +32,7 @@ Depends on item 1 of [feedback-2026-12-14.md](feedback-2026-12-14.md#item-1-next
 - Rename `outings-2026.html` to `outings.html`, titled "Outings for <year>", and keep `outings-2026.html` as a small redirect. Update the menu text and link on every page.
 - Replace `OutingsConfig.OUTINGS_2026` with data from the `courses` table (image, club URL, map link): the scorecard's course list comes from the season's outings, and the config file goes once nothing reads it.
 - Leaderboard: Overall Leaders counts the current season only.
+- Enter Group Score (`assets/js/pages/group-score.js`, added after this plan was written) offers courses from every year's outings; limit it to the season's outings like the scorecard.
 - Admins set up a new season's outings in theGolfApp as now; BGS adds no admin pages.
 
 **Change (theGolfApp, its own repo):** a year picker on the outings, leaderboard and all-results pages, defaulting to the current year. Raise it there as its own work item.
@@ -42,7 +43,7 @@ Depends on item 1 of [feedback-2026-12-14.md](feedback-2026-12-14.md#item-1-next
 3. Should BGS link to theGolfApp for past years (e.g. "Previous seasons" in the menu)?
 4. Do the editor's notes on the home page need a season too, or stay as they are?
 
-**Files:** `supabase/functions/bgs-api/index.ts`, `assets/js/utils/bgs-data.js`, `assets/js/components/next-outing.js`, `assets/js/pages/scorecard.js`, `assets/js/pages/leaderboard.js` (and `assets/js/utils/leaderboard-shared.js`), `outings-2026.html` → `outings.html`, `components/` header and every page's menu, `assets/js/config/outings-config.js` (retire), `sw.js`.
+**Files:** `supabase/functions/bgs-api/index.ts`, `assets/js/utils/bgs-data.js`, `assets/js/components/next-outing.js`, `assets/js/pages/scorecard.js`, `assets/js/pages/group-score.js`, `assets/js/pages/leaderboard.js` (and `assets/js/utils/leaderboard-shared.js`), `outings-2026.html` → `outings.html`, `components/` header and every page's menu, `assets/js/config/outings-config.js` (retire), `sw.js`.
 
 **Docs to update:** `docs/SUPABASE_API_CONTRACT.md`, `CLAUDE.md` (page list: `outings` instead of `outings-2026`), `sw.js` `SHELL` and `CACHE`.
 
