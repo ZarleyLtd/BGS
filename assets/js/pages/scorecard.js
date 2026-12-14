@@ -156,24 +156,18 @@ const ScorecardPage = {
     // Load the full outings list so we can resolve which outing a score belongs to.
     await this.loadOutings();
 
-    // Try to set default course based on next outing
+    // Default course: the next outing, or the most recent one if none is coming up
     await this.setDefaultCourseFromNextOuting();
 
     // Load player names from Config sheet (Key="Player") for Name combobox
     await this.loadPlayersFromConfig();
 
-    // If no default was set, try to use Millicent, or fall back to first available course
+    // If no outing gave a default, fall back to the first course alphabetically
     if (!this.currentCourse) {
       const availableCourses = Object.keys(this.courses);
       if (availableCourses.length > 0) {
-        // Try Millicent first if it exists
-        if (this.courses['Millicent']) {
-          this.currentCourse = 'Millicent';
-        } else {
-          // Otherwise use the first available course (sorted alphabetically)
-          this.currentCourse = availableCourses.sort()[0];
-          console.log(`No default course found, using first available: ${this.currentCourse}`);
-        }
+        this.currentCourse = availableCourses.sort()[0];
+        console.log(`No default course found, using first available: ${this.currentCourse}`);
       }
     }
 
@@ -287,23 +281,9 @@ const ScorecardPage = {
     }
   },
 
-  /**
-   * Parse an outing date + time into a Date for comparison.
-   * Outings from bgs-api use "YYYY-MM-DD" dates and "HH:MM" (or empty) times.
-   */
+  /** Outing date + time as a Date: utils/outing-timing.js */
   parseOutingDateTime: function(dateStr, timeStr) {
-    if (!dateStr) return null;
-    let raw = String(dateStr).trim();
-    const gmtIdx = raw.search(/\s(00:00:00|GMT|\d{2}:\d{2}:\d{2})/);
-    if (gmtIdx !== -1) raw = raw.substring(0, gmtIdx).trim();
-    let dateOnly = raw.split('T')[0];
-    if (dateOnly.indexOf('-') === -1) dateOnly = raw;
-    const timePart = (timeStr && String(timeStr).trim()) ? String(timeStr).trim() : '00:00';
-    let d = new Date(dateOnly + 'T' + timePart);
-    if (!isNaN(d.getTime()) && d.getFullYear() >= 2000 && d.getFullYear() <= 2100) return d;
-    d = new Date(dateOnly);
-    if (!isNaN(d.getTime()) && d.getFullYear() >= 2000 && d.getFullYear() <= 2100) return d;
-    return null;
+    return OutingTiming.parseOutingDateTime(dateStr, timeStr);
   },
 
   /**
@@ -313,48 +293,20 @@ const ScorecardPage = {
   setCurrentOutingFromCourse: function() {
     const course = this.currentCourse;
     const outings = this.societyOutings || [];
-    if (!course || outings.length === 0) {
-      this.currentOuting = null;
-      return;
-    }
-    const norm = this.normalizeCourseKey(course);
-    const now = Date.now();
-    const fiveHoursMs = 5 * 60 * 60 * 1000;
-
-    let next = null;
-    for (let i = 0; i < outings.length; i++) {
-      if (this.normalizeCourseKey(outings[i].courseName) !== norm) continue;
-      const start = this.parseOutingDateTime(outings[i].date, outings[i].time);
-      if (!start) continue;
-      if (start.getTime() + fiveHoursMs > now) {
-        next = outings[i];
-        break;
-      }
-    }
-    if (!next) {
-      for (let j = outings.length - 1; j >= 0; j--) {
-        if (this.normalizeCourseKey(outings[j].courseName) !== norm) continue;
-        next = outings[j];
-        break;
-      }
-    }
-
-    if (next) {
-      const dateStr = String(next.date || '').trim();
-      const timeStr = String(next.time || '').trim();
-      this.currentOuting = {
-        outingId: next.outingId,
-        date: dateStr,
-        time: timeStr,
-        courseName: String(next.courseName || '').trim()
-      };
-    } else {
-      this.currentOuting = null;
-    }
+    const next = course ? OutingTiming.outingForCourse(outings, course) : null;
+    this.currentOuting = next
+      ? {
+          outingId: next.outingId,
+          date: String(next.date || '').trim(),
+          time: String(next.time || '').trim(),
+          courseName: String(next.courseName || '').trim()
+        }
+      : null;
   },
 
   /**
-   * Set default course from next upcoming outing (theGolfApp / botanic outings).
+   * Set default course from the next upcoming outing (theGolfApp / botanic outings),
+   * or from the most recent outing when none is coming up.
    */
   setDefaultCourseFromNextOuting: async function() {
     try {
@@ -364,9 +316,10 @@ const ScorecardPage = {
       }
 
       const res = await BgsData.getNextOuting();
-      const outing = res.outing;
+      let outing = res.outing;
+      if (!outing || !outing.courseName) outing = res.lastOuting;
       if (!outing || !outing.courseName) {
-        console.warn('No upcoming outing from API, using default course');
+        console.warn('No next or last outing from API, using default course');
         return;
       }
 
@@ -382,7 +335,7 @@ const ScorecardPage = {
       }
 
       this.currentCourse = courseKey;
-      console.log(`Default course set to "${courseKey}" based on next outing: ${outing.courseName}`);
+      console.log(`Default course set to "${courseKey}" from outing ${outing.date}: ${outing.courseName}`);
     } catch (error) {
       console.warn('Failed to load next outing for default course:', error);
     }
@@ -902,36 +855,18 @@ const ScorecardPage = {
     }
 
     const strokes = [];
-    const shots = [];
     const points = [];
 
     // Get stroke inputs
     for (let i = 0; i < 18; i++) {
       const input = document.getElementById(`hole-${i + 1}`);
       strokes[i] = input && input.value ? parseInt(input.value) : 0;
-      shots[i] = 0;
       points[i] = 0;
     }
 
-    // Calculate shots received per hole
+    // Stableford points per hole (0 when the hole has no strokes): utils/stableford.js
     for (let i = 0; i < 18; i++) {
-      if (this.indexes[i] <= hc) {
-        shots[i] = Math.floor((hc - this.indexes[i]) / 18) + 1;
-      } else {
-        shots[i] = Math.floor(Math.max((hc - this.indexes[i]), 0) / 18);
-      }
-    }
-
-    // Calculate stableford points
-    for (let i = 0; i < 18; i++) {
-      // If strokes is 0, points are 0
-      if (strokes[i] === 0) {
-        points[i] = 0;
-      } else {
-        const netStrokes = strokes[i] - shots[i];
-        const netVsPar = this.pars[i] - netStrokes;
-        points[i] = Math.max(netVsPar + 2, 0);
-      }
+      points[i] = Stableford.holePoints(strokes[i], this.pars[i], this.indexes[i], hc);
     }
 
     // Calculate totals
@@ -1071,13 +1006,7 @@ const ScorecardPage = {
   // - outing configuration values
   // - scorecard course keys (as stored in dropdown & sheet)
   normalizeCourseKey: function(courseName) {
-    if (courseName == null) return '';
-    return String(courseName)
-      .replace(/\+/g, ' ')
-      .replace(/\u00A0/g, ' ')
-      .trim()
-      .toLowerCase()
-      .replace(/\s+/g, '');
+    return OutingTiming.normalizeCourseName(courseName);
   },
 
   // Resolve an outing's course name to the actual key in `this.courses`.
@@ -1333,33 +1262,14 @@ const ScorecardPage = {
     }
 
     const holes = [];
-    const holePoints = [];
-    let hasScores = false;
-
-    const shots = [];
-    for (let i = 0; i < 18; i++) {
-      if (this.indexes[i] <= handicap) {
-        shots[i] = Math.floor((handicap - this.indexes[i]) / 18) + 1;
-      } else {
-        shots[i] = Math.floor(Math.max((handicap - this.indexes[i]), 0) / 18);
-      }
-    }
-
     for (let i = 0; i < 18; i++) {
       const input = document.getElementById(`hole-${i + 1}`);
-      const strokes = input && input.value ? parseInt(input.value) : 0;
-      holes.push(strokes);
-
-      let points = 0;
-      if (strokes > 0) {
-        const netStrokes = strokes - shots[i];
-        const netVsPar = this.pars[i] - netStrokes;
-        points = Math.max(netVsPar + 2, 0);
-      }
-      holePoints.push(points);
-
-      if (strokes > 0) hasScores = true;
+      holes.push(input && input.value ? parseInt(input.value) : 0);
     }
+    // Hole points and the out / in / back-6 / back-3 totals: utils/stableford.js
+    const payload = Stableford.buildScorePayload(holes, this.pars, this.indexes, handicap);
+    const holePoints = payload.holePoints;
+    const hasScores = payload.holes.some(v => v > 0);
 
     if (!hasScores) {
       if (typeof BriefMessage === 'function' && saveBtn) {
@@ -1402,47 +1312,13 @@ const ScorecardPage = {
       }
     }
     
-    // Calculate totals
-    let OUTtotScore = 0, INtotScore = 0;
-    let OUTtotPts = 0, INtotPts = 0;
-    let BACK6totScore = 0, BACK6totPts = 0;
-    let BACK3totScore = 0, BACK3totPts = 0;
-    
-    // Calculate front 9 totals (holes 1-9, indices 0-8)
-    for (let i = 0; i < 9; i++) {
-      if (holes[i] > 0) {
-        OUTtotScore += holes[i];
-        OUTtotPts += holePoints[i];
-      }
-    }
-    
-    // Calculate back 9 totals (holes 10-18, indices 9-17)
-    for (let i = 9; i < 18; i++) {
-      if (holes[i] > 0) {
-        INtotScore += holes[i];
-        INtotPts += holePoints[i];
-      }
-    }
-    
-    // Calculate back 6 totals (holes 13-18, indices 12-17)
-    for (let i = 12; i < 18; i++) {
-      if (holes[i] > 0) {
-        BACK6totScore += holes[i];
-        BACK6totPts += holePoints[i];
-      }
-    }
-    
-    // Calculate back 3 totals (holes 16-18, indices 15-17)
-    for (let i = 15; i < 18; i++) {
-      if (holes[i] > 0) {
-        BACK3totScore += holes[i];
-        BACK3totPts += holePoints[i];
-      }
-    }
-    
-    const totalScore = OUTtotScore + INtotScore;
-    const totalPoints = OUTtotPts + INtotPts;
-    
+    const OUTtotScore = payload.outScore, OUTtotPts = payload.outPoints;
+    const INtotScore = payload.inScore, INtotPts = payload.inPoints;
+    const BACK6totScore = payload.back6Score, BACK6totPts = payload.back6Points;
+    const BACK3totScore = payload.back3Score, BACK3totPts = payload.back3Points;
+    const totalScore = payload.totalScore;
+    const totalPoints = payload.totalPoints;
+
     // Determine the date the score is saved against. The backend resolves the outing
     // from (date + course), so this must be an actual outing date, never "today".
     // Priority: the date of an already-loaded score (editing) → the resolved outing for

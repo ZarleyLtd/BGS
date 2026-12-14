@@ -227,3 +227,27 @@ body:has(.account-dialog) .brief-message {
   --brief-msg-z-index: 10050;
   z-index: 10050;
 }
+
+/* Connect box on pages only for connected players (AccountSession.gatePage). */
+.account-gate {
+  max-width: 32rem;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.account-gate h2 {
+  margin-top: 0;
+}
+
+.account-gate__btn.account-gate__btn {
+  width: auto;
+  margin: 0;
+  padding: 0.6rem 1.6rem;
+  border: 0;
+  border-radius: 999px;
+  background: #2e7d32;
+  color: #fff;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
