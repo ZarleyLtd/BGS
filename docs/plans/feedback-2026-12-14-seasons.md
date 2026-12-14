@@ -92,7 +92,7 @@ The one exception to "BGS shows the current year only" is the gallery and handic
 
 ### Change (theGolfApp, its own repo)
 
-Raise these there as their own work item:
+Planned in theGolfApp's [docs/plans/seasons.md](../../../theGolfApp/docs/plans/seasons.md), with files, steps and checks. In short:
 - **Season end date (needed before BGS's part).** The `season_end` column and migration, the "Season ends on" field in Profile, `getSociety` returning `seasonEnd`, `seasonOf()` in `golfapp-api`, and automatic handicap adjustments setting `season_year` from it.
 - **Course image field (needed before step 1).** The Courses page has no image field, and its save always sends `courseImage: ''` ([admin/courses.html:1064](../../../theGolfApp/admin/courses.html#L1064)). So editing a course in theGolfApp wipes any image set by SQL. Add an image file-name field, prefilled from the course and saved as entered.
 - A year picker on the outings, leaderboard and all-results pages, defaulting to the current season (same rule as BGS, using the society's season end), listing every season that has outings for the society. Users never have to pick a year: they land on the current season, and they use the picker only to look back. Other societies get the same picker, scoped to their own outings.
