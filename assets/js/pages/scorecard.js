@@ -156,24 +156,18 @@ const ScorecardPage = {
     // Load the full outings list so we can resolve which outing a score belongs to.
     await this.loadOutings();
 
-    // Try to set default course based on next outing
+    // Default course: the next outing, or the most recent one if none is coming up
     await this.setDefaultCourseFromNextOuting();
 
     // Load player names from Config sheet (Key="Player") for Name combobox
     await this.loadPlayersFromConfig();
 
-    // If no default was set, try to use Millicent, or fall back to first available course
+    // If no outing gave a default, fall back to the first course alphabetically
     if (!this.currentCourse) {
       const availableCourses = Object.keys(this.courses);
       if (availableCourses.length > 0) {
-        // Try Millicent first if it exists
-        if (this.courses['Millicent']) {
-          this.currentCourse = 'Millicent';
-        } else {
-          // Otherwise use the first available course (sorted alphabetically)
-          this.currentCourse = availableCourses.sort()[0];
-          console.log(`No default course found, using first available: ${this.currentCourse}`);
-        }
+        this.currentCourse = availableCourses.sort()[0];
+        console.log(`No default course found, using first available: ${this.currentCourse}`);
       }
     }
 
@@ -354,7 +348,8 @@ const ScorecardPage = {
   },
 
   /**
-   * Set default course from next upcoming outing (theGolfApp / botanic outings).
+   * Set default course from the next upcoming outing (theGolfApp / botanic outings),
+   * or from the most recent outing when none is coming up.
    */
   setDefaultCourseFromNextOuting: async function() {
     try {
@@ -364,9 +359,10 @@ const ScorecardPage = {
       }
 
       const res = await BgsData.getNextOuting();
-      const outing = res.outing;
+      let outing = res.outing;
+      if (!outing || !outing.courseName) outing = res.lastOuting;
       if (!outing || !outing.courseName) {
-        console.warn('No upcoming outing from API, using default course');
+        console.warn('No next or last outing from API, using default course');
         return;
       }
 
@@ -382,7 +378,7 @@ const ScorecardPage = {
       }
 
       this.currentCourse = courseKey;
-      console.log(`Default course set to "${courseKey}" based on next outing: ${outing.courseName}`);
+      console.log(`Default course set to "${courseKey}" from outing ${outing.date}: ${outing.courseName}`);
     } catch (error) {
       console.warn('Failed to load next outing for default course:', error);
     }
