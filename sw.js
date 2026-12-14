@@ -2,7 +2,7 @@
 // network-first for same-origin GET, cache fallback when offline. Other origins
 // (bgs-api, golfapp-api, Supabase Storage) are never cached here.
 // Bump CACHE whenever SHELL changes or a page gains a JS/CSS file.
-var CACHE = 'bgs-shell-v5';
+var CACHE = 'bgs-shell-v6';
 var SHELL = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ var SHELL = [
   './handicap-history.html',
   './gallery.html',
   './feedback.html',
+  './group-score.html',
   './manifest.json',
   './assets/css/style.css',
   './assets/css/jp-logo.css',
@@ -22,6 +23,7 @@ var SHELL = [
   './assets/css/gallery.css',
   './assets/css/feedback-report.css',
   './assets/css/feedback.css',
+  './assets/css/group-score.css',
   './assets/icons/icon.svg',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
@@ -45,6 +47,8 @@ var SHELL = [
   './assets/js/utils/image-loader.js',
   './assets/js/utils/leaderboard-shared.js',
   './assets/js/utils/nav-active.js',
+  './assets/js/utils/outing-timing.js',
+  './assets/js/utils/stableford.js',
   './assets/js/components/editor-notes.js',
   './assets/js/components/feedback-report.js',
   './assets/js/components/gallery-upload.js',
@@ -54,6 +58,7 @@ var SHELL = [
   './assets/js/components/scorecard-photo-upload.js',
   './assets/js/pages/feedback.js',
   './assets/js/pages/gallery.js',
+  './assets/js/pages/group-score.js',
   './assets/js/pages/handicap-history.js',
   './assets/js/pages/leaderboard.js',
   './assets/js/pages/scorecard.js',

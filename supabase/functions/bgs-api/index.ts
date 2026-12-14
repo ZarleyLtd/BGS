@@ -345,13 +345,16 @@ function courseMatches(a: string, b: string): boolean {
 async function fetchScoresJoined(
   sb: ReturnType<typeof createClient>,
   limit: number,
+  outingId = "",
 ): Promise<ScoreJoinRow[]> {
-  const { data, error } = await sb
+  let query = sb
     .from("scores")
     .select(
       "outing_id, player_id, handicap, holes, hole_points, total_score, total_points, out_score, out_points, in_score, in_points, back6_score, back6_points, back3_score, back3_points, score_timestamp, image_path, image_mime, outings!scores_outing_fk(course_name, outing_date), players!scores_player_fk(player_name)",
     )
-    .eq("society_id", SOCIETY_ID)
+    .eq("society_id", SOCIETY_ID);
+  if (outingId) query = query.eq("outing_id", outingId);
+  const { data, error } = await query
     .order("score_timestamp", { ascending: false })
     .limit(limit);
   if (error) throw new Error(error.message);
@@ -365,9 +368,10 @@ async function loadScores(
   const limit = Math.max(1, Math.min(5000, toInt(args.limit, 50)));
   const playerName = String(args.playerName || "").trim();
   const course = String(args.course || "").trim();
+  const outingId = String(args.outingId || "").trim();
 
-  const preLimit = playerName && !course ? Math.min(5000, Math.max(limit * 20, 200)) : limit;
-  let rows = await fetchScoresJoined(sb, preLimit);
+  const preLimit = playerName && !course && !outingId ? Math.min(5000, Math.max(limit * 20, 200)) : limit;
+  let rows = await fetchScoresJoined(sb, preLimit, outingId);
 
   if (course) {
     rows = rows.filter((r) => courseMatches(String(r.outings?.course_name || ""), course));

@@ -648,6 +648,32 @@
     else openConnect();
   }
 
+  /**
+   * Gate a page to connected players: resolves true when signed in; otherwise hides `content`
+   * (selector or element), shows a Connect box in its place, reloads once connected and resolves false.
+   * opts: { content }
+   */
+  function gatePage(opts) {
+    var content = typeof opts.content === 'string' ? document.querySelector(opts.content) : opts.content;
+    return ready().then(function () {
+      if (isSignedIn()) return true;
+      if (content) content.hidden = true;
+      document.body.classList.add('account-gated');
+      var box = document.createElement('div');
+      box.className = 'account-gate';
+      box.innerHTML =
+        '<h2>Connect to continue</h2>' +
+        '<p>This page is only for connected players.</p>' +
+        '<p><button type="button" class="account-gate__btn js-account-chip">Connect</button></p>';
+      if (content && content.parentNode) content.parentNode.insertBefore(box, content);
+      else document.body.appendChild(box);
+      global.addEventListener(EVENT_NAME, function () {
+        if (isSignedIn()) global.location.reload();
+      });
+      return false;
+    });
+  }
+
   function init() {
     refreshChrome();
     document.addEventListener('click', onChipClick);
@@ -671,7 +697,9 @@
     openRegister: openRegister,
     openAccountMenu: openAccountMenu,
     openDialog: openDialog,
-    closeDialog: closeDialog
+    closeDialog: closeDialog,
+    gatePage: gatePage,
+    escapeHtml: esc
   };
 
   if (document.readyState === 'loading') {

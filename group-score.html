@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en-gb">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Enter Group Score - Bushwhackers @ the Botanic</title>
+    <meta name="theme-color" content="#474747" />
+    <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+    <link rel="manifest" href="manifest.json" />
+    <script src="assets/js/utils/pwa.js"></script>
+    <meta name="description" content="Enter hole-by-hole scores for your playing group." />
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" href="assets/css/feedback-report.css" />
+    <link rel="stylesheet" href="assets/css/feedback.css" />
+    <link rel="stylesheet" href="assets/css/group-score.css" />
+  </head>
+
+  <body class="page-template has-hero-banner" data-page="group-score">
+    <header class="top js-header">
+      <a class="logo" href="index.html">
+        <img src="assets/images/botanic.jpg" alt="Bushwhackers @ the Botanic" width="768" height="920">
+      </a>
+      <nav class="navbar js-navbar">
+        <button class="navbar__toggle js-toggle" aria-label="Menu" aria-haspopup="true" aria-expanded="false">
+          <span class="navbar__toggle-box">
+            <span class="navbar__toggle-inner">Menu</span>
+          </span>
+        </button>
+        <ul class="navbar__menu">
+          <li>
+            <a href="index.html" target="_self">Home</a>
+          </li>
+          <li>
+            <a href="outings-2026.html" target="_self">Outings for 2026</a>
+          </li>
+          <li>
+            <a href="scorecard.html" target="_self">Scorecard</a>
+          </li>
+          <li>
+            <a href="scorecard-sidescroll.html" target="_self">Scorecard Side-Scroll</a>
+          </li>
+          <li>
+            <a href="group-score.html" target="_self">Enter Group Score</a>
+          </li>
+          <li>
+            <a href="leaderboard.html" target="_self">Leaderboard</a>
+          </li>
+          <li>
+            <a href="handicap-history.html" target="_self">Handicap History</a>
+          </li>
+          <li>
+            <a href="gallery.html" target="_self">Gallery</a>
+          </li>
+          <li>
+            <a href="#" class="js-account-chip" role="button">Connect</a>
+          </li>
+          <li class="nav-admin-only">
+            <a href="feedback.html" target="_self">Reports</a>
+          </li>
+        </ul>
+      </nav>
+    </header>
+    <main class="page has-hero-banner">
+      <article class="content">
+        <div class="hero hero--banner">
+          <figure class="hero__image">
+            <div class="hero__image-wrapper">
+              <img
+                src="assets/images/golfBanner.jpg"
+                loading="eager"
+                alt="Golf course"
+              />
+            </div>
+          </figure>
+          <header class="hero__content hero__content--overlay">
+            <div class="wrapper">
+              <h1>Enter Group Score</h1>
+            </div>
+          </header>
+        </div>
+        <div id="group-main-content" class="entry-wrapper content__entry">
+          <section class="hero hero--image">
+            <div class="gs-wrapper">
+              <div id="gs-course-row" class="gs-course" hidden>
+                <label for="gs-course">Course:</label>
+                <select id="gs-course" name="course"></select>
+              </div>
+              <p id="gs-outing" class="gs-outing">Loading…</p>
+              <div id="gs-notice" class="gs-notice" hidden></div>
+
+              <!-- Declare the playing group -->
+              <div id="gs-setup" class="gs-setup" hidden>
+                <h2>Your group</h2>
+                <p class="gs-setup__hint">Pick up to 4 players, including you.</p>
+                <ul id="gs-selected" class="gs-selected" aria-live="polite"></ul>
+                <input id="gs-filter" class="gs-filter" type="search" placeholder="Find a player" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Find a player" />
+                <ul id="gs-player-list" class="gs-player-list"></ul>
+                <div class="gs-setup__actions">
+                  <button type="button" id="gs-setup-cancel" class="gs-btn gs-btn--secondary" hidden>Cancel</button>
+                  <button type="button" id="gs-setup-done" class="gs-btn">Start scoring</button>
+                </div>
+              </div>
+
+              <!-- Hole-by-hole entry -->
+              <div id="gs-play" hidden>
+                <div class="gs-hole-nav">
+                  <button type="button" id="gs-prev" class="gs-hole-nav__btn" aria-label="Previous hole">&lsaquo;</button>
+                  <div class="gs-hole">
+                    <p class="gs-hole__number">Hole <span id="gs-hole-number">1</span></p>
+                    <div class="gs-hole__meta">Par <strong id="gs-hole-par">-</strong> &middot; Index <strong id="gs-hole-index">-</strong></div>
+                  </div>
+                  <button type="button" id="gs-next" class="gs-hole-nav__btn" aria-label="Next hole">&rsaquo;</button>
+                </div>
+                <div id="gs-grid" class="gs-grid" role="table" aria-label="Scores for this hole"></div>
+                <div class="gs-actions">
+                  <button type="button" id="gs-save" class="gs-btn gs-btn--save">Save</button>
+                  <div id="gs-status" class="gs-status" aria-live="polite"></div>
+                  <button type="button" id="gs-change-group" class="gs-btn gs-btn--link">Change group</button>
+                </div>
+                <div id="gs-complete" class="gs-complete" hidden></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrapper">
+        <nav class="footer__nav">
+          <ul>
+            <li>
+              <a href="outings-2026.html" class="al" target="_self">Outings for 2026</a>
+            </li>
+            <li>
+              <a href="scorecard.html" class="al" target="_self">Scorecard</a>
+            </li>
+            <li>
+              <a href="leaderboard.html" class="al" target="_self">Leaderboard</a>
+            </li>
+          </ul>
+        </nav>
+        <div class="footer__copyright">
+          <p>
+            Created by <button type="button" class="jp-logo" style="--jp-logo-color: #169179" aria-label="JP logo: tap to replay its animation"><img src="assets/icons/jpLogo-white-rotated-2000.png" alt="JP"></button>
+          </p>
+        </div>
+        <button id="backToTop" class="footer__bttop" aria-label="Back to top" title="Back to top">
+          <svg width="20" height="20" viewBox="0 0 24 24">
+            <path d="M8 6L12 2L16 6" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M12 2V22" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+    </footer>
+    <script defer="defer" src="assets/js/scripts.min.js"></script>
+    <script>
+      window.themeMenuConfig = {
+        mobileMenuMode: "overlay",
+        animationSpeed: 300,
+        submenuWidth: "auto",
+        doubleClickTime: 500,
+        mobileMenuExpandableSubmenus: true,
+        relatedContainerForOverlayMenuSelector: ".top",
+      };
+    </script>
+    <script src="assets/js/utils/nav-active.js"></script>
+    <script src="assets/js/components/jp-logo.js"></script>
+    <script src="assets/js/config/app-config.js"></script>
+    <script src="assets/js/utils/brief-message.js"></script>
+    <script src="assets/js/utils/confirm-dialog.js"></script>
+    <script src="assets/js/utils/account-session.js"></script>
+    <script src="assets/js/utils/api-client.js"></script>
+    <script src="assets/js/utils/bgs-data.js"></script>
+    <script src="assets/js/utils/courses-loader.js"></script>
+    <script src="assets/js/utils/stableford.js"></script>
+    <script src="assets/js/utils/outing-timing.js"></script>
+    <script src="assets/js/config/feedback-config.js"></script>
+    <script src="assets/js/components/feedback-report.js"></script>
+    <script src="assets/js/pages/group-score.js"></script>
+  </body>
+</html>
