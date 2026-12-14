@@ -861,34 +861,15 @@ async function getOutingTeams(sb: ReturnType<typeof createClient>) {
   return { success: true, teamsByOuting };
 }
 
-async function getNextOuting(sb: ReturnType<typeof createClient>) {
-  const today = new Date().toISOString().slice(0, 10);
-  const { data: outings, error: oErr } = await sb
-    .from("outings")
-    .select("outing_id, outing_date, outing_time, course_name, comps")
-    .eq("society_id", SOCIETY_ID)
-    .gte("outing_date", today)
-    .order("outing_date", { ascending: true })
-    .order("outing_time", { ascending: true })
-    .order("outing_id", { ascending: true })
-    .limit(1);
-  if (oErr) throw new Error(oErr.message);
-  const o = outings?.[0] as
-    | {
-      outing_id: string;
-      outing_date: string;
-      outing_time: string;
-      course_name: string;
-      comps: string;
-    }
-    | undefined;
-  if (!o) {
-    return {
-      success: true,
-      outing: null as Record<string, unknown> | null,
-    };
-  }
+type OutingRow = {
+  outing_id: string;
+  outing_date: string;
+  outing_time: string;
+  course_name: string;
+  comps: string;
+};
 
+async function outingWithCourse(sb: ReturnType<typeof createClient>, o: OutingRow) {
   const { data: courseRow, error: cErr } = await sb
     .from("courses")
     .select("course_name, course_url, course_maploc, club_name, course_image")
@@ -904,18 +885,50 @@ async function getNextOuting(sb: ReturnType<typeof createClient>) {
   } | null;
 
   return {
+    outingId: o.outing_id,
+    date: toDateString(o.outing_date),
+    time: o.outing_time || "",
+    courseName: o.course_name || "",
+    comps: o.comps || "",
+    clubName: c?.club_name || "",
+    courseUrl: c?.course_url || "",
+    courseMaploc: c?.course_maploc || "",
+    courseImage: c?.course_image || "",
+  };
+}
+
+/**
+ * Next outing (today or later) and the most recent outing before today.
+ * The home page and the scorecard fall back to `lastOuting` once the season's outings are over.
+ */
+async function getNextOuting(sb: ReturnType<typeof createClient>) {
+  const today = new Date().toISOString().slice(0, 10);
+  const cols = "outing_id, outing_date, outing_time, course_name, comps";
+  const [nextRes, lastRes] = await Promise.all([
+    sb.from("outings").select(cols)
+      .eq("society_id", SOCIETY_ID)
+      .gte("outing_date", today)
+      .order("outing_date", { ascending: true })
+      .order("outing_time", { ascending: true })
+      .order("outing_id", { ascending: true })
+      .limit(1),
+    sb.from("outings").select(cols)
+      .eq("society_id", SOCIETY_ID)
+      .lt("outing_date", today)
+      .order("outing_date", { ascending: false })
+      .order("outing_time", { ascending: false })
+      .order("outing_id", { ascending: false })
+      .limit(1),
+  ]);
+  if (nextRes.error) throw new Error(nextRes.error.message);
+  if (lastRes.error) throw new Error(lastRes.error.message);
+  const next = nextRes.data?.[0] as OutingRow | undefined;
+  const last = lastRes.data?.[0] as OutingRow | undefined;
+
+  return {
     success: true,
-    outing: {
-      outingId: o.outing_id,
-      date: toDateString(o.outing_date),
-      time: o.outing_time || "",
-      courseName: o.course_name || "",
-      comps: o.comps || "",
-      clubName: c?.club_name || "",
-      courseUrl: c?.course_url || "",
-      courseMaploc: c?.course_maploc || "",
-      courseImage: c?.course_image || "",
-    },
+    outing: next ? await outingWithCourse(sb, next) : null,
+    lastOuting: last ? await outingWithCourse(sb, last) : null,
   };
 }
 

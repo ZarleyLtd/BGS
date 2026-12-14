@@ -27,7 +27,7 @@ Query parameter `action` is required. Additional parameters are passed as query 
 | `getEditorNotesRows` | GET | `{ success, rows: unknown[][] }` — from `societies.captains_notes` (botanic); first column = paragraph text per row. |
 | `getCourseDefs` | GET | `{ success, courses: { [name]: { pars: number[], indexes: number[] } } }` — from `courses.par_indx` for courses that appear on botanic `outings`. |
 | `getSocietyPlayers` | GET | `{ success, players: { playerId, playerName, visitor }[] }` — from `players` for botanic. `visitor` is `true` for guest / non-member players (default `false`). See [VISITOR_LEADERBOARD_ENCODING.md](./VISITOR_LEADERBOARD_ENCODING.md). |
-| `getNextOuting` | GET | `{ success, outing: null \| { outingId, date, time, courseName, comps, clubName, courseUrl, courseMaploc, courseImage } }` — earliest `outings` row with `outing_date >= today`, joined to `courses`. |
+| `getNextOuting` | GET | `{ success, outing: null \| Outing, lastOuting: null \| Outing }` where `Outing` is `{ outingId, date, time, courseName, comps, clubName, courseUrl, courseMaploc, courseImage }`. `outing` is the earliest `outings` row with `outing_date >= today`; `lastOuting` is the latest with `outing_date < today`. Both joined to `courses`. |
 | `loadScores` | GET/POST | `{ success, scores: Score[] }` — optional `limit` (default 50, max 5000), `playerName`, `course`. |
 | `checkExistingScore` | GET/POST | `{ success, exists, score? }` — query/body: `playerName`, `course`. If multiple scores match, returns the **latest** by `score_timestamp`. |
 | `saveScore` | POST | Body data: full score payload (`playerName`, `course`, `date`, …). Requires an existing outing for that date/course. Returns `{ success, message, timestamp }`. |

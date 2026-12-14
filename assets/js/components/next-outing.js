@@ -1,4 +1,5 @@
 // Next outing: upcoming date from theGolfApp outings (society botanic), with course image/URLs from `courses`.
+// After the season's last outing it shows that one as "Last Outing" for a while, then hides the section.
 
 const NextOuting = {
 
@@ -10,8 +11,11 @@ const NextOuting = {
     'background: linear-gradient(to top, rgba(0,0,0,0.75), transparent); color: #fff; ' +
     'font-size: 1.4em; font-weight: 600; text-align: center; text-shadow: 0 1px 2px rgba(0,0,0,0.8);',
 
+  /** Days after the season's last outing that the home page still shows it as "Last Outing". */
+  LAST_OUTING_DAYS: 14,
+
   /**
-   * Initialize and load next outing
+   * Show the next outing; once none is left, the last one for LAST_OUTING_DAYS, then hide the section.
    */
   init: async function() {
     const container = document.getElementById('next-outing-content');
@@ -23,29 +27,59 @@ const NextOuting = {
     try {
       if (typeof BgsData === 'undefined' || !AppConfig.apiUrl) {
         console.error('BgsData / AppConfig.apiUrl not configured');
-        this.renderFallback(container);
+        this.hideSection();
         return;
       }
 
       const res = await BgsData.getNextOuting();
-      const outing = res.outing;
-
-      if (!outing || !outing.courseName) {
-        console.warn('No upcoming outing from API');
-        this.renderFallback(container);
+      if (res.outing && res.outing.courseName) {
+        this.setHeading('Next Outing');
+        this.render(container, res.outing);
         return;
       }
 
-      this.render(container, outing);
+      const last = res.lastOuting;
+      if (last && last.courseName && this.isRecent(last.date, this.LAST_OUTING_DAYS)) {
+        this.setHeading('Last Outing');
+        this.render(container, last);
+        return;
+      }
+
+      this.hideSection();
     } catch (error) {
       console.error('Failed to load next outing:', error);
-      this.renderFallback(container);
+      this.hideSection();
     }
   },
 
   /**
+   * @param {string} dateStr — YYYY-MM-DD
+   * @param {number} days
+   * @returns {boolean} true if the date is no more than `days` days before today
+   */
+  isRecent: function(dateStr, days) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(dateStr || ''));
+    if (!m) return false;
+    const outingDay = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const ageDays = Math.round((today - outingDay) / 86400000);
+    return ageDays >= 0 && ageDays <= days;
+  },
+
+  setHeading: function(text) {
+    const heading = document.getElementById('next-outing-heading');
+    if (heading) heading.textContent = text;
+  },
+
+  hideSection: function() {
+    const section = document.getElementById('next-outing-section');
+    if (section) section.hidden = true;
+  },
+
+  /**
    * @param {HTMLElement} container
-   * @param {Object} outing — from bgs-api getNextOuting
+   * @param {Object} outing — `outing` or `lastOuting` from bgs-api getNextOuting
    */
   render: function(container, outing) {
     const staticRow = this.getStaticOutingForCourse(outing.courseName);
@@ -63,28 +97,6 @@ const NextOuting = {
       time: outing.time,
       alt: outing.clubName || outing.courseName || 'Course',
     });
-  },
-
-  /**
-   * Render fallback using static OutingsConfig when API has no future outing or missing assets.
-   * @param {HTMLElement} container
-   */
-  renderFallback: function(container) {
-    const defaultOuting = OutingsConfig.OUTINGS_2026[0];
-    if (!defaultOuting) {
-      container.innerHTML = '<p><em>No outing information available.</em></p>';
-      return;
-    }
-    container.innerHTML = this.buildOutingCardHtml({
-      imageUrl: (defaultOuting.imagePath || this.defaultImage).toString().trim(),
-      courseName: defaultOuting.courseName || defaultOuting.clubName || 'Outing',
-      clubUrl: (defaultOuting.clubUrl || '').toString().trim(),
-      mapsUrl: (defaultOuting.mapsUrl || '').toString().trim(),
-      date: '',
-      time: '',
-      alt: defaultOuting.clubName || defaultOuting.courseName || 'Course',
-    });
-    console.warn('Using static OutingsConfig fallback for next outing');
   },
 
   /**
