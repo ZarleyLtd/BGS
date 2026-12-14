@@ -252,7 +252,7 @@ const ScorecardPhotoUpload = {
 
     this.setBusy(true);
     const compress = (typeof ImageCompress !== 'undefined')
-      ? ImageCompress.compressImage(file)
+      ? ImageCompress.compressToTarget(file, ImageCompress.SCORECARD_OPTIONS)
       : Promise.reject(new Error('ImageCompress not available'));
 
     compress

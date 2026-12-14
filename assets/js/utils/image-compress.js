@@ -10,6 +10,8 @@ const ImageCompress = {
   GALLERY_TARGET_BYTES: 70 * 1024,
   GALLERY_MIN_WIDTH: 640,
   GALLERY_MIN_QUALITY: 0.4,
+  /** Scorecard photos: about 100KB, but never so small the numbers can't be read. */
+  SCORECARD_OPTIONS: { targetBytes: 100 * 1024, maxWidth: 1600, quality: 0.8, minWidth: 1000, minQuality: 0.5 },
 
   /**
    * @param {File} file
@@ -29,33 +31,36 @@ const ImageCompress = {
   },
 
   /**
-   * Gallery uploads: shrink until the JPEG is around 70KB (phone/tablet viewing).
+   * Shrink until the JPEG is at most targetBytes: lower the quality first, then the width,
+   * stopping at minQuality and minWidth. Defaults are the gallery's (around 70KB).
    * @param {File} file
-   * @param {{ targetBytes?: number, maxWidth?: number, quality?: number }} [options]
+   * @param {{ targetBytes?: number, maxWidth?: number, quality?: number, minWidth?: number, minQuality?: number }} [options]
    * @returns {Promise<{ base64: string, mimeType: string, byteSize: number }>}
    */
   compressToTarget: function(file, options) {
     const targetBytes = (options && options.targetBytes) || this.GALLERY_TARGET_BYTES;
     let maxWidth = (options && options.maxWidth) || this.GALLERY_MAX_WIDTH;
     let quality = (options && options.quality) != null ? options.quality : this.GALLERY_QUALITY;
+    const minWidth = (options && options.minWidth) || this.GALLERY_MIN_WIDTH;
+    const minQuality = (options && options.minQuality) != null ? options.minQuality : this.GALLERY_MIN_QUALITY;
     const self = this;
 
     return this._readFileAsDataUrl(file).then(function attempt(dataUrl) {
       return self._drawResizedBlob(dataUrl, maxWidth, quality).then(function(blob) {
-        if (blob.size <= targetBytes || (maxWidth <= self.GALLERY_MIN_WIDTH && quality <= self.GALLERY_MIN_QUALITY)) {
+        if (blob.size <= targetBytes || (maxWidth <= minWidth && quality <= minQuality)) {
           return self._blobToBase64(blob).then(function(base64) {
             return { base64: base64, mimeType: "image/jpeg", byteSize: blob.size };
           });
         }
-        if (quality > self.GALLERY_MIN_QUALITY) {
-          quality = Math.max(self.GALLERY_MIN_QUALITY, Math.round((quality - 0.1) * 100) / 100);
+        if (quality > minQuality) {
+          quality = Math.max(minQuality, Math.round((quality - 0.1) * 100) / 100);
         } else {
-          maxWidth = Math.max(self.GALLERY_MIN_WIDTH, Math.round(maxWidth * 0.85));
+          maxWidth = Math.max(minWidth, Math.round(maxWidth * 0.85));
         }
         return attempt(dataUrl);
       });
     }).catch(function(err) {
-      console.warn("ImageCompress: gallery target compress failed, using single-pass:", err);
+      console.warn("ImageCompress: target compress failed, using single-pass:", err);
       return self.compressImage(file, { maxWidth: maxWidth, quality: quality }).then(function(result) {
         return {
           base64: result.base64,
