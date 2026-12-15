@@ -8,7 +8,7 @@ Split from [feedback-2026-12-14.md](feedback-2026-12-14.md) to be built as its o
 
 Decision made in review (by the reporter, mrjohnpower): copy nothing; filter by year. BGS shows the current season only, and theGolfApp shows every year through a year picker. Settle the open questions below before building.
 
-**Status (15 Dec 2026):** BGS part built and live (`2084e6f`, `bgs-api` deployed). theGolfApp items 1 and 2 are live; items 3 (year picker) and 4 (per-season settings) are live (`1d85a6f`). The season rules (current, results, per-season settings) are now shared functions in `season.ts`, the same file in both apps. **Still to run:** the browser checks and the 2027 test in *Verify: test checklist* below, at a quiet time, since BGS shows 2027 while the test outing exists.
+**Status (15 Dec 2026):** BGS part built and live (`2084e6f`, `bgs-api` deployed). theGolfApp items 1 and 2 are live; items 3 (year picker) and 4 (per-season settings) are live (`1d85a6f`). The season rules (current, results, per-season settings) are now shared functions in `season.ts`, the same file in both apps. **Tested (15 Dec 2026):** every check in *Verify: test checklist* below passed, including the 2027 test (added, checked and deleted, with 2026 showing again).
 
 Builds on item 1 of [feedback-2026-12-14.md](feedback-2026-12-14.md#item-1-next-outing-after-the-season-ends) (`getNextOuting` returning `lastOuting`), built in b8884af.
 
@@ -151,33 +151,33 @@ Before Part B:
 **B1. Add the test outing.** In theGolfApp, Society admin → Outings → **+ Add Outing**: date **Sat 10 Apr 2027**, **10:00**, course **Corballis** (a 2026 course, so this also tests that a repeated course counts as a new score), no competitions, no teams.
 
 **B2. Expected with the outing, before any score:**
-- [ ] **BGS menu → Outings:** titled **Outings for 2027**, with only the test outing.
-- [ ] **BGS home:** the Next Outing card shows Corballis, Sat 10 Apr 2027, with the photo.
-- [ ] **BGS scorecard:** only Corballis is offered. With your player chosen, it does **not** pick up your 2026 Corballis score.
-- [ ] **BGS leaderboard:** still **Overall Leaders 2026**, unchanged.
-- [ ] **theGolfApp outings:** a **Season** dropdown appears, showing 2027 and 2026, set to 2027. Choosing 2026 shows the 9 outings of 2026, and the address gets `&season=2026`.
-- [ ] **theGolfApp leaderboard and all results:** the dropdown appears, set to **2026**, with the 2026 tables unchanged. Choosing 2027 shows "No scores found".
+- [x] **BGS menu → Outings:** titled **Outings for 2027**, with only the test outing.
+- [x] **BGS home:** the Next Outing card shows Corballis, Sat 10 Apr 2027, with the photo.
+- [x] **BGS scorecard:** only Corballis is offered. With your player chosen, it does **not** pick up your 2026 Corballis score.
+- [x] **BGS leaderboard:** still **Overall Leaders 2026**, unchanged.
+- [x] **theGolfApp outings:** a **Season** dropdown appears, showing 2027 and 2026, set to 2027. Choosing 2026 shows the 9 outings of 2026, and the address gets `&season=2026`.
+- [x] **theGolfApp leaderboard and all results:** the dropdown appears, set to **2026**, with the 2026 tables unchanged. Choosing 2027 shows "No scores found".
 
 **B3. Optional: add a test score.** On the BGS scorecard, enter a score for yourself at Corballis, without a photo. Don't apply handicap adjustments for this outing in theGolfApp.
-- [ ] **BGS leaderboard:** switches to **Overall Leaders 2027**, showing only that score.
-- [ ] **theGolfApp leaderboard:** opens on 2027. Choosing 2026 shows the full 2026 table, unchanged.
+- [x] **BGS leaderboard:** switches to **Overall Leaders 2027**, showing only that score.
+- [x] **theGolfApp leaderboard:** opens on 2027. Choosing 2026 shows the full 2026 table, unchanged.
 
 **B4. Optional: the settings freeze** (only needed if the Overall settings will change for 2027).
-- [ ] In Profile, change "Outings to count" from All to 6 and save.
-- [ ] theGolfApp leaderboard on **2026** still counts all outings, while 2027 counts the best 6.
-- [ ] Set it back to All and save.
+- [x] In Profile, change "Outings to count" from All to 6 and save.
+- [x] theGolfApp leaderboard on **2026** still counts all outings, while 2027 counts the best 6.
+- [x] Set it back to All and save.
 
 This leaves a `society_season_settings` row recording that 2026 used `O10`, which is true. Delete it with SQL if no trace is wanted.
 
 **B5. Remove the test.** Society admin → Outings → delete the 10 Apr 2027 Corballis outing. Any test score and teams go with it.
 
 **B6. Expected after removal (back to Part A):**
-- [ ] **BGS outings:** **Outings for 2026**, with 9 cards.
-- [ ] **BGS home:** the Next Outing section is hidden again, as in Part A.
-- [ ] **BGS scorecard:** 9 courses, and it finds your 2026 Corballis score again.
-- [ ] **BGS leaderboard:** **Overall Leaders 2026**, unchanged.
-- [ ] **theGolfApp:** no Season dropdown on outings, leaderboard or all results, and the 2026 content is unchanged.
-- [ ] **Your handicap** in handicap history is unchanged.
+- [x] **BGS outings:** **Outings for 2026**, with 9 cards.
+- [x] **BGS home:** the Next Outing section is hidden again, as in Part A.
+- [x] **BGS scorecard:** 9 courses, and it finds your 2026 Corballis score again.
+- [x] **BGS leaderboard:** **Overall Leaders 2026**, unchanged.
+- [x] **theGolfApp:** no Season dropdown on outings, leaderboard or all results, and the 2026 content is unchanged.
+- [x] **Your handicap** in handicap history is unchanged.
 
 If anything looks wrong while the test outing exists, delete it: everything goes back to 2026.
 
