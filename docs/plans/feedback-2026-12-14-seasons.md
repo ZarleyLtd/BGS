@@ -1,5 +1,7 @@
 # Feedback work package — 2026-12-14: seasons
 
+**Closed (15 Dec 2026):** item 1 is done: BGS `2084e6f` (with `df22722`), theGolfApp `1d85a6f`. All checks passed, and report 511948da is marked done.
+
 Split from [feedback-2026-12-14.md](feedback-2026-12-14.md) to be built as its own piece of work. Times are Dublin time.
 
 | Item | Reports | Kind | Size |
