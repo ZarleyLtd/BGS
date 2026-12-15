@@ -60,7 +60,7 @@ This is what the captain or an admin does, once this plan is built. Everything i
 What happens on BGS, with no deploy needed:
 
 - **As soon as the first 2027 outing is saved** (say in November 2026), BGS's current season becomes 2027 (see open question 1 for the alternative). The menu reads "Outings for 2027", the outings page lists only 2027, the Next Outing card shows the first 2027 outing, and the scorecard and Enter Group Score offer only 2027 courses.
-- **The leaderboard** keeps showing the 2026 results until the first 2027 score is saved (recommended, open question 1b). It then shows 2027 only.
+- **The leaderboard** keeps showing the 2026 results until the first 2027 score is saved (decided, question 1b). It then shows 2027 only.
 - **2026 disappears from BGS** and is seen in theGolfApp instead: its outings, leaderboard and all-results pages, using the year picker.
 
 ### Impact on prior years
@@ -82,7 +82,7 @@ The one exception to "BGS shows the current year only" is the gallery and handic
 
 ### Change (BGS)
 
-- **Season in `bgs-api`.** Read `societies.season_end` for `botanic`, and use `seasonOf()` (see *Society season*) to put every outing in a season. `currentSeason()` is the season of the next outing (today or later), or if there's none, the season of the most recent outing. `resultsSeason()` is the season of the most recent outing that has scores (recommended, open question 1b). The `year` filters below are date ranges worked out from `season_end`, not calendar years.
+- **Season in `bgs-api`.** Read `societies.season_end` for `botanic`, and use `seasonOf()` (see *Society season*) to put every outing in a season. `currentSeason()` is the season of the next outing (today or later), or if there's none, the season of the most recent outing. `resultsSeason()` is the season of the most recent outing that has scores (decided, question 1b). The `year` filters below are date ranges worked out from `season_end`, not calendar years.
 - **API.** `getOutings`, `getCourseDefs`, `loadScores` and `getNextOuting` take an optional `year`. The outings, course and next-outing calls default to `currentSeason()`; `loadScores` defaults to `resultsSeason()`. Every response returns `seasonYear`. `getNextOuting`'s `lastOuting` is also limited to the season, so the card never shows a 2026 outing once 2027 has begun.
 - **Outings page.** Rename `outings-2026.html` to `outings.html`, titled "Outings for <season label>" from `seasonYear`, and keep `outings-2026.html` as a small redirect for old links and installed apps. The menu text becomes "Outings" on every page and in `components/`. A fixed label avoids every page calling the API to learn the year.
 - **Course images and links from the `courses` table.** Read `courseImage` as `assets/images/clubs/<file>`, like theGolfApp. Copy the 2026 images into `assets/images/clubs/` under the same file names that theGolfApp uses. One-off: set `course_image` and `club_name` for the 9 Botanic courses (one SQL update; after the theGolfApp image field is built, through its Courses page). Then retire `OutingsConfig` and `outings-config.js`, and drop it from every page and `sw.js`.
@@ -99,14 +99,14 @@ Planned in theGolfApp's [docs/plans/seasons.md](../../../theGolfApp/docs/plans/s
 - **Per-season Overall competition settings (decided, Q5):** theGolfApp item 4.
 - Optional: a "start-of-season adjustment" tool that applies one amount, or a per-player list, to every player at once, recorded with `season_year` (open question 2).
 
-### Open questions to settle before building
+### Questions (all decided 15 Dec 2026)
 
-1. **When does BGS switch to 2027?**
-   a. Schedule (outings, Next Outing, scorecard): when the first 2027 outing is created (recommended, so members can see the new fixture list), or on the day after the society's season end (1 January for Botanic)?
-   b. Results (leaderboard): when the first 2027 score is saved (recommended, so the 2026 final standings stay up over the winter), or at the same moment as the schedule?
-2. **Handicaps across years:** keep one running index with full history (recommended, as now). Is a start-of-season bulk discount wanted for 2027? If so, is it entered by hand per player, or does theGolfApp need a tool?
+1. **When does BGS switch to 2027?** **Decided: the recommendations.**
+   a. Schedule (outings, Next Outing, scorecard, Enter Group Score): when the first 2027 outing is created.
+   b. Results (leaderboard): when the first 2027 score is saved, so the 2026 final standings stay up over the winter.
+2. **Handicaps across years:** **Decided: one running index with full history, as now.** A start-of-season bulk discount, if Botanic wants one, is entered by hand per player in theGolfApp. The tool (theGolfApp item 5) isn't built for now.
 3. ~~**Previous seasons link**~~ **Decided 15 Dec: no link.** BGS doesn't link to theGolfApp for past years.
-4. **Editor's notes:** stay as one text that the captain rewrites each season (recommended), or keep a copy per season?
+4. ~~**Editor's notes**~~ **Decided: one text**, which the captain rewrites each season.
 5. ~~**Overall competition settings**~~ **Decided 15 Dec: per season.** A settings change mustn't alter an earlier season's table, in theGolfApp or on BGS. Built as theGolfApp item 4, plus the BGS leaderboard change above.
 6. ~~**Season label**~~ **Decided 15 Dec:** "2026/27" only when the season's outings fall in two calendar years, otherwise the single year. See *Society season*.
 
