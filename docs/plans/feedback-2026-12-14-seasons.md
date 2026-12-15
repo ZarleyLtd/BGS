@@ -8,7 +8,7 @@ Split from [feedback-2026-12-14.md](feedback-2026-12-14.md) to be built as its o
 
 Decision made in review (by the reporter, mrjohnpower): copy nothing; filter by year. BGS shows the current season only, and theGolfApp shows every year through a year picker. Settle the open questions below before building.
 
-**Status (15 Dec 2026):** BGS part built and live (`2084e6f`, `bgs-api` deployed). theGolfApp items 1 and 2 are live; items 3 (year picker) and 4 (per-season settings) are built. The season rules (current, results, per-season settings) are now shared functions in `season.ts`, the same file in both apps. **Still to run:** the 2027 switchover test (*Verify* steps 2-4: a temporary 2027 outing and score for `botanic`, then deleted), at a quiet time, since BGS shows 2027 while they exist.
+**Status (15 Dec 2026):** BGS part built and live (`2084e6f`, `bgs-api` deployed). theGolfApp items 1 and 2 are live; items 3 (year picker) and 4 (per-season settings) are live (`1d85a6f`). The season rules (current, results, per-season settings) are now shared functions in `season.ts`, the same file in both apps. **Still to run:** the browser checks and the 2027 test in *Verify: test checklist* below, at a quiet time, since BGS shows 2027 while the test outing exists.
 
 Builds on item 1 of [feedback-2026-12-14.md](feedback-2026-12-14.md#item-1-next-outing-after-the-season-ends) (`getNextOuting` returning `lastOuting`), built in b8884af.
 
@@ -118,17 +118,72 @@ Planned in theGolfApp's [docs/plans/seasons.md](../../../theGolfApp/docs/plans/s
 
 **Docs to update:** `docs/SUPABASE_API_CONTRACT.md` (`year` and `seasonYear`, and that a year is a society season), `CLAUDE.md` (page list: `outings` instead of `outings-2026`; a short "New season" note pointing at the process above), `sw.js` `SHELL` and `CACHE`.
 
-### Verify
+### Verify: test checklist
 
-1. With `outings-config.js` gone, the outings page and the Next Outing card show the clean course photos (no printed date), with the date and time below.
-2. In a test, add a dummy 2027 outing for `botanic` dated in the future:
-   - The outings page shows only it, titled "Outings for 2027", and the Next Outing card shows it.
-   - The scorecard and Enter Group Score offer only its course.
-   - The leaderboard still shows 2026.
-3. Add a test score to the dummy outing: the leaderboard switches to 2027 and shows only that score.
-4. Delete the score and the outing: everything is back on 2026.
-5. Open `outings-2026.html`: it redirects to `outings.html`.
-6. Season end, on a test society or by setting Botanic's `season_end` to `10-31` for a moment and putting it back: a dummy outing on 15 Nov 2026 counts as season 2027, and the outings page and theGolfApp's picker show it under 2027. A unit check of `seasonOf()` covers `12-31` and `10-31` on the boundary days (31 Oct and 1 Nov, 31 Dec and 1 Jan).
+Everything was built and deployed without browser tests; this is the full checklist (written 15 Dec 2026). The API answers in Part A were checked through the API on 15 Dec; the rest is for a browser.
+
+Sites: BGS https://zarleyltd.github.io/BGS/ and theGolfApp https://zarleyltd.github.io/theGolfApp/ (add `?societyId=botanic`). In the installed app, reload once so it picks up the new version.
+
+Before Part B:
+- **While the 2027 outing exists, BGS switches its schedule to 2027 on purpose:** the outings page, Next Outing card and scorecard show only 2027. The leaderboard stays on 2026 until a 2027 **score** is saved. Deleting the outing puts everything back on 2026.
+- **Deleting an outing also deletes its scores and teams** (database cascade). Two things survive it, so don't do them on the test outing: **applying handicap adjustments** (they stay, with `outing_id` set to null, and change the player's handicap) and **attaching a scorecard photo** (the file stays in Storage).
+
+#### Part A: today, before adding anything (all 2026)
+
+**BGS**
+- [ ] **Menu:** every page's menu says **Outings**, not "Outings for 2026".
+- [ ] **Old address:** `outings-2026.html` redirects to `outings.html`.
+- [ ] **Outings page:** titled **Outings for 2026**, with 9 cards, each with a course photo (no printed date) and the date and time underneath.
+- [ ] **Home page:** the Next Outing section is hidden, because the last outing (17 Oct) was more than 14 days ago; same as before these changes.
+- [ ] **Leaderboard:** **Overall Leaders 2026**, the same standings as before.
+- [ ] **Scorecard:** the course list has the 9 courses. With your own player and Corballis, it finds your existing 2026 Corballis score, as before.
+- [ ] **Enter Group Score** (connected): offers the 2026 courses.
+- [ ] **Handicap history:** unchanged, with all years.
+
+**theGolfApp (Botanic)**
+- [ ] **No year picker:** outings, leaderboard and all results show no Season dropdown (only one season so far), and their content is unchanged.
+- [ ] **Course photos:** the outings page and Next Outing card show the photos instead of the default banner.
+- [ ] **Profile:** Society admin → Profile shows **Season ends on 31 December**.
+- [ ] **Courses page:** edit Corballis. **Image file** shows `Corballis.png` with a preview. Change only the URL and save, reopen, and the image is still there. Put the URL back.
+
+#### Part B: the 2027 test
+
+**B1. Add the test outing.** In theGolfApp, Society admin → Outings → **+ Add Outing**: date **Sat 10 Apr 2027**, **10:00**, course **Corballis** (a 2026 course, so this also tests that a repeated course counts as a new score), no competitions, no teams.
+
+**B2. Expected with the outing, before any score:**
+- [ ] **BGS menu → Outings:** titled **Outings for 2027**, with only the test outing.
+- [ ] **BGS home:** the Next Outing card shows Corballis, Sat 10 Apr 2027, with the photo.
+- [ ] **BGS scorecard:** only Corballis is offered. With your player chosen, it does **not** pick up your 2026 Corballis score.
+- [ ] **BGS leaderboard:** still **Overall Leaders 2026**, unchanged.
+- [ ] **theGolfApp outings:** a **Season** dropdown appears, showing 2027 and 2026, set to 2027. Choosing 2026 shows the 9 outings of 2026, and the address gets `&season=2026`.
+- [ ] **theGolfApp leaderboard and all results:** the dropdown appears, set to **2026**, with the 2026 tables unchanged. Choosing 2027 shows "No scores found".
+
+**B3. Optional: add a test score.** On the BGS scorecard, enter a score for yourself at Corballis, without a photo. Don't apply handicap adjustments for this outing in theGolfApp.
+- [ ] **BGS leaderboard:** switches to **Overall Leaders 2027**, showing only that score.
+- [ ] **theGolfApp leaderboard:** opens on 2027. Choosing 2026 shows the full 2026 table, unchanged.
+
+**B4. Optional: the settings freeze** (only needed if the Overall settings will change for 2027).
+- [ ] In Profile, change "Outings to count" from All to 6 and save.
+- [ ] theGolfApp leaderboard on **2026** still counts all outings, while 2027 counts the best 6.
+- [ ] Set it back to All and save.
+
+This leaves a `society_season_settings` row recording that 2026 used `O10`, which is true. Delete it with SQL if no trace is wanted.
+
+**B5. Remove the test.** Society admin → Outings → delete the 10 Apr 2027 Corballis outing. Any test score and teams go with it.
+
+**B6. Expected after removal (back to Part A):**
+- [ ] **BGS outings:** **Outings for 2026**, with 9 cards.
+- [ ] **BGS home:** the Next Outing section is hidden again, as in Part A.
+- [ ] **BGS scorecard:** 9 courses, and it finds your 2026 Corballis score again.
+- [ ] **BGS leaderboard:** **Overall Leaders 2026**, unchanged.
+- [ ] **theGolfApp:** no Season dropdown on outings, leaderboard or all results, and the 2026 content is unchanged.
+- [ ] **Your handicap** in handicap history is unchanged.
+
+If anything looks wrong while the test outing exists, delete it: everything goes back to 2026.
+
+#### Part C: already covered
+
+- [x] **Season end on a non-calendar season:** `seasonOf`, `seasonRange` and `seasonLabel` were unit-tested on 15 Dec on the boundary days (31 Oct / 1 Nov with `10-31`, 31 Dec / 1 Jan with `12-31`, and 29 Feb with `02-28`). No live test, because Botanic stays on 31 December.
 
 ### Size
 
