@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en-gb">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Outings - Bushwhackers @ the Botanic</title>
+    <meta name="theme-color" content="#474747" />
+    <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+    <link rel="manifest" href="manifest.json" />
+    <script src="assets/js/utils/pwa.js"></script>
+    <meta
+      name="description"
+      content="View this season's scheduled outings at Bushwhackers @ the Botanic Golf Society."
+    />
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" href="assets/css/feedback-report.css" />
+    <link rel="stylesheet" href="assets/css/feedback.css" />
+    <style>
+      .outings-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 3em;
+        margin: 3em 0;
+      }
+      .outing-card { text-align: center; }
+      .outing-card__image-wrap {
+        position: relative;
+        display: inline-block;
+        max-width: 100%;
+      }
+      .outing-card__image-wrap a { display: block; }
+      .outing-card__image-wrap img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        display: block;
+      }
+      .outing-card__map-link {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 40px;
+        height: 40px;
+        background-color: rgba(255, 255, 255, 0.9);
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      }
+      .outing-card__map-link:hover { background-color: #fff; }
+      .outing-card__title-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 0.75em 1em;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent);
+        color: #fff;
+        font-size: 1.4em;
+        font-weight: 600;
+        text-align: center;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+      }
+      .outing-card__datetime { color: #666; margin-top: 0.5em; margin-bottom: 0.5em; }
+    </style>
+    <noscript>
+      <style>
+        img[loading] {
+          opacity: 1;
+        }
+      </style>
+    </noscript>
+  </head>
+
+  <body class="page-template has-hero-banner" data-page="outings">
+    <header class="top js-header">
+      <a class="logo" href="index.html">
+        <img src="assets/images/botanic.jpg" alt="Bushwhackers @ the Botanic" width="768" height="920">
+      </a>
+      <nav class="navbar js-navbar">
+        <button class="navbar__toggle js-toggle" aria-label="Menu" aria-haspopup="true" aria-expanded="false">
+          <span class="navbar__toggle-box">
+            <span class="navbar__toggle-inner">Menu</span>
+          </span>
+        </button>
+        <ul class="navbar__menu">
+          <li>
+            <a href="index.html" target="_self">Home</a>
+          </li>
+          <li>
+            <a href="outings.html" target="_self">Outings</a>
+          </li>
+          <li>
+            <a href="scorecard.html" target="_self">Scorecard</a>
+          </li>
+          <li>
+            <a href="scorecard-sidescroll.html" target="_self">Scorecard Side-Scroll</a>
+          </li>
+          <li>
+            <a href="group-score.html" target="_self">Enter Group Score</a>
+          </li>
+          <li>
+            <a href="leaderboard.html" target="_self">Leaderboard</a>
+          </li>
+          <li>
+            <a href="handicap-history.html" target="_self">Handicap History</a>
+          </li>
+          <li>
+            <a href="gallery.html" target="_self">Gallery</a>
+          </li>
+          <li>
+            <a href="#" class="js-account-chip" role="button">Connect</a>
+          </li>
+          <li class="nav-admin-only">
+            <a href="feedback.html" target="_self">Reports</a>
+          </li>
+        </ul>
+      </nav>
+    </header>
+    <main class="page has-hero-banner">
+      <article class="content">
+        <div class="hero hero--banner">
+          <figure class="hero__image">
+            <div class="hero__image-wrapper">
+              <img
+                src="assets/images/golfBanner.jpg"
+                loading="eager"
+                alt="Golf course"
+              />
+            </div>
+          </figure>
+          <header class="hero__content hero__content--overlay">
+            <div class="wrapper">
+              <h1 id="outings-title">Outings</h1>
+            </div>
+          </header>
+        </div>
+        <div class="entry-wrapper content__entry">
+          <section class="hero hero--image">
+            <div id="outings-container" class="outings-grid">
+              <p class="loading" style="text-align: center; padding: 2em;">Loading outings...</p>
+            </div>
+          </section>
+        </div>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrapper">
+        <nav class="footer__nav">
+          <ul>
+            <li>
+              <a href="outings.html" class="al" target="_self">Outings</a>
+            </li>
+            <li>
+              <a href="scorecard.html" class="al" target="_self">Scorecard</a>
+            </li>
+            <li>
+              <a href="leaderboard.html" class="al" target="_self">Leaderboard</a>
+            </li>
+          </ul>
+        </nav>
+        <div class="footer__copyright">
+          <p>
+            Created by <button type="button" class="jp-logo" style="--jp-logo-color: #169179" aria-label="JP logo: tap to replay its animation"><img src="assets/icons/jpLogo-white-rotated-2000.png" alt="JP"></button>
+          </p>
+        </div>
+        <button id="backToTop" class="footer__bttop" aria-label="Back to top" title="Back to top">
+          <svg width="20" height="20" viewBox="0 0 24 24">
+            <path d="M8 6L12 2L16 6" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M12 2V22" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+    </footer>
+    <script defer="defer" src="assets/js/scripts.min.js"></script>
+    <script>
+      window.themeMenuConfig = {
+        mobileMenuMode: "overlay",
+        animationSpeed: 300,
+        submenuWidth: "auto",
+        doubleClickTime: 500,
+        mobileMenuExpandableSubmenus: true,
+        relatedContainerForOverlayMenuSelector: ".top",
+      };
+    </script>
+    <script src="assets/js/config/app-config.js"></script>
+    <script src="assets/js/utils/brief-message.js"></script>
+    <script src="assets/js/utils/account-session.js"></script>
+    <script src="assets/js/utils/api-client.js"></script>
+    <script src="assets/js/config/feedback-config.js"></script>
+    <script src="assets/js/components/feedback-report.js"></script>
+    <script src="assets/js/utils/bgs-data.js"></script>
+    <script src="assets/js/utils/formatters.js"></script>
+    <script>
+      (function() {
+        var DEFAULT_IMAGE = 'assets/images/golfBanner.jpg';
+
+        document.addEventListener('DOMContentLoaded', function() {
+          var container = document.getElementById('outings-container');
+          if (!container) return;
+
+          if (typeof BgsData === 'undefined' || !BgsData.getOutings || !BgsData.getCourses) {
+            container.innerHTML = '<p style="text-align: center; color: #721c24;">Outings could not load (bgs-data missing).</p>';
+            return;
+          }
+
+          Promise.all([BgsData.getOutings(), BgsData.getCourses()])
+            .then(function(results) {
+              // bgs-api returns the current season's outings (see season.ts) and its label, e.g. "2027" or "2026/27".
+              var outings = (results[0] && results[0].outings) || [];
+              var seasonLabel = (results[0] && results[0].seasonLabel) || '';
+              var courses = (results[1] && results[1].courses) || [];
+              if (seasonLabel) {
+                var title = document.getElementById('outings-title');
+                if (title) title.textContent = 'Outings for ' + seasonLabel;
+                document.title = 'Outings for ' + seasonLabel + ' - Bushwhackers @ the Botanic';
+              }
+              var courseMap = {};
+              courses.forEach(function(c) {
+                var n = (c.courseName || '').toLowerCase();
+                if (n) courseMap[n] = c;
+              });
+
+              if (outings.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666;">No outings scheduled' + (seasonLabel ? ' for ' + Formatters.escapeHtml(seasonLabel) : '') + '.</p>';
+                return;
+              }
+
+              var html = '';
+              outings.forEach(function(outing) {
+                var course = courseMap[(outing.courseName || '').toLowerCase()] || {};
+                var courseUrl = (course.courseURL || '').trim() || '#';
+                var mapsUrl = (course.courseMaploc || '').trim() || '#';
+                var courseName = Formatters.escapeHtml(outing.courseName || course.clubName || 'Outing');
+                var clubName = Formatters.escapeHtml(course.clubName || outing.courseName || '');
+                var dateTime = Formatters.formatOutingDateTime(outing.date, outing.time);
+                var imgFile = (course.courseImage || '').trim();
+                var imgSrc = imgFile ? ('assets/images/clubs/' + imgFile) : DEFAULT_IMAGE;
+                var hasCourseUrl = courseUrl && courseUrl !== '#';
+                html += '<div class="outing-card">';
+                html += '<div class="outing-card__image-wrap">';
+                if (hasCourseUrl) {
+                  html += '<a href="' + Formatters.escapeHtml(courseUrl) + '" target="_blank" rel="noreferrer noopener">';
+                }
+                html += '<img src="' + Formatters.escapeHtml(imgSrc) + '" alt="' + clubName + '" onerror="this.onerror=null; this.src=\'' + DEFAULT_IMAGE + '\';">';
+                html += '<span class="outing-card__title-overlay">' + courseName + '</span>';
+                if (hasCourseUrl) {
+                  html += '</a>';
+                }
+                if (mapsUrl !== '#') {
+                  html += '<a href="' + Formatters.escapeHtml(mapsUrl) + '" target="_blank" rel="noreferrer noopener" class="outing-card__map-link" title="View on map">📍</a>';
+                }
+                html += '</div>';
+                if (dateTime) html += '<div class="outing-card__datetime">' + Formatters.escapeHtml(dateTime) + '</div>';
+                html += '</div>';
+              });
+              container.innerHTML = html;
+            })
+            .catch(function(err) {
+              console.error('Failed to load outings:', err);
+              container.innerHTML = '<p style="text-align: center; color: #721c24;">Unable to load outings. Check the console and API configuration.</p>';
+            });
+        });
+      })();
+    </script>
+    <script src="assets/js/utils/nav-active.js"></script>
+    <script src="assets/js/components/jp-logo.js"></script>
+  </body>
+</html>

@@ -3,7 +3,7 @@
 
 const NextOuting = {
 
-  /** Same default as outings-2026.html when course image is missing or fails to load */
+  /** Same default as outings.html when course image is missing or fails to load */
   defaultImage: 'assets/images/golfBanner.jpg',
 
   titleOverlayStyle:
@@ -82,17 +82,11 @@ const NextOuting = {
    * @param {Object} outing — `outing` or `lastOuting` from bgs-api getNextOuting
    */
   render: function(container, outing) {
-    const staticRow = this.getStaticOutingForCourse(outing.courseName);
-    let mapsUrl = (outing.courseMaploc || '').toString().trim();
-    if (staticRow && !mapsUrl && staticRow.mapsUrl) {
-      mapsUrl = staticRow.mapsUrl.toString().trim();
-    }
-
     container.innerHTML = this.buildOutingCardHtml({
-      imageUrl: this.resolveImageSrc(outing.courseImage, outing.courseName),
+      imageUrl: this.resolveImageSrc(outing.courseImage),
       courseName: outing.courseName || outing.clubName || 'Outing',
       clubUrl: (outing.courseUrl || '').toString().trim(),
-      mapsUrl: mapsUrl,
+      mapsUrl: (outing.courseMaploc || '').toString().trim(),
       date: outing.date,
       time: outing.time,
       alt: outing.clubName || outing.courseName || 'Course',
@@ -100,7 +94,7 @@ const NextOuting = {
   },
 
   /**
-   * Outing card markup — matches outings-2026.html (title overlay on image, date/time below).
+   * Outing card markup — matches outings.html (title overlay on image, date/time below).
    * @param {Object} opts
    * @returns {string}
    */
@@ -158,43 +152,20 @@ const NextOuting = {
   },
 
   /**
-   * Resolve course image URL — same rules as outings-2026.html.
+   * Resolve course image URL — same rules as outings.html (courses.course_image is a file in assets/images/clubs/).
    * @param {string} courseImage — filename from API or full path
-   * @param {string} courseName — for static OutingsConfig fallback
    * @returns {string}
    */
-  resolveImageSrc: function(courseImage, courseName) {
+  resolveImageSrc: function(courseImage) {
     const imgFile = (courseImage || '').toString().trim();
-    if (imgFile) {
-      if (/^(https?:|\/|assets\/)/i.test(imgFile)) return imgFile;
-      return 'assets/images/clubs/' + imgFile;
-    }
-    const staticRow = this.getStaticOutingForCourse(courseName);
-    if (staticRow && staticRow.imagePath) {
-      return staticRow.imagePath.toString().trim();
-    }
-    return this.defaultImage;
+    if (!imgFile) return this.defaultImage;
+    if (/^(https?:|\/|assets\/)/i.test(imgFile)) return imgFile;
+    return 'assets/images/clubs/' + imgFile;
   },
 
   escapeHtml: function(text) {
     const div = document.createElement('div');
     div.textContent = text;
     return div.innerHTML;
-  },
-
-  /**
-   * Match `OUTINGS_2026` by course name when API `course_image` is empty.
-   * @param {string} courseName
-   * @returns {typeof OutingsConfig.OUTINGS_2026[0] | null}
-   */
-  getStaticOutingForCourse: function(courseName) {
-    if (!courseName || typeof OutingsConfig === 'undefined' || !OutingsConfig.OUTINGS_2026) return null;
-    const target = courseName.toString().trim().toLowerCase();
-    const list = OutingsConfig.OUTINGS_2026;
-    for (let i = 0; i < list.length; i++) {
-      const row = list[i];
-      if ((row.courseName || '').toString().trim().toLowerCase() === target) return row;
-    }
-    return null;
   }
 };

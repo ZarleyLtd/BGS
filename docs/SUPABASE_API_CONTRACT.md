@@ -17,19 +17,28 @@ Compatible with the legacy Apps Script client:
 
 Query parameter `action` is required. Additional parameters are passed as query keys (e.g. `loadScores` uses `limit`, `playerName`, `course`).
 
+## Seasons
+
+Botanic's outings belong to seasons. A season ends on `societies.season_end` (`MM-DD`, default `12-31`, set in theGolfApp's society admin) and is keyed by the calendar year it ends in. The rule is in `supabase/functions/bgs-api/season.ts`, which must stay identical to theGolfApp's `golfapp-api/season.ts`.
+
+- **Current season** (the schedule): the season of the next outing (today or later), or if there is none, of the latest outing. It moves to a new season as soon as that season's first outing is created.
+- **Results season:** the latest season, up to the current one, with at least one score. The leaderboard uses it, so last season's standings stay up until the new season's first score.
+
+Actions marked *season* take an optional `season`: a year (`2026`), `current`, or `results`. Their default is given per action. They return `seasonYear` (the key) and `seasonLabel`: `"2026/27"` when that season's outings fall in two calendar years, otherwise the one year.
+
 ## Actions
 
 | Action | Method | Purpose |
 |--------|--------|---------|
-| `getSociety` | GET | `{ success, society: { societyId, societyName, status, … } }` — `societies` row for botanic (`status` e.g. `O10` / `OAP` drives leaderboard overall). |
-| `getOutings` | GET | `{ success, outings: { outingId, date, time, courseName, comps }[] }` — all `outings` for botanic, date ascending. |
+| `getSociety` | GET | `{ success, society: { societyId, societyName, status, seasonEnd, … } }` — `societies` row for botanic (`status` e.g. `O10` / `OAP` drives leaderboard overall). *Season*, only when `season` is given: then `status` is that season's frozen settings from `thegolfapp.society_season_settings` if there is a row, otherwise the current `status`, and the response has `seasonYear` / `seasonLabel`. |
+| `getOutings` | GET | `{ success, seasonYear, seasonLabel, outings: { outingId, date, time, courseName, comps, blurLeaderboard }[] }` — the season's `outings` for botanic, date ascending. *Season*, default `current`. |
 | `getCourses` | GET | `{ success, courses: { courseName, parIndx, courseURL, courseMaploc, clubName, courseImage }[] }` — all `courses` (for outings page / imagery). |
 | `getEditorNotesRows` | GET | `{ success, rows: unknown[][] }` — from `societies.captains_notes` (botanic); first column = paragraph text per row. |
-| `getCourseDefs` | GET | `{ success, courses: { [name]: { pars: number[], indexes: number[] } } }` — from `courses.par_indx` for courses that appear on botanic `outings`. |
+| `getCourseDefs` | GET | `{ success, seasonYear, seasonLabel, courses: { [name]: { pars: number[], indexes: number[] } } }` — from `courses.par_indx` for courses on the season's botanic `outings`. *Season*, default `current`. |
 | `getSocietyPlayers` | GET | `{ success, players: { playerId, playerName, visitor }[] }` — from `players` for botanic. `visitor` is `true` for guest / non-member players (default `false`). See [VISITOR_LEADERBOARD_ENCODING.md](./VISITOR_LEADERBOARD_ENCODING.md). |
-| `getNextOuting` | GET | `{ success, outing: null \| Outing, lastOuting: null \| Outing }` where `Outing` is `{ outingId, date, time, courseName, comps, clubName, courseUrl, courseMaploc, courseImage }`. `outing` is the earliest `outings` row with `outing_date >= today`; `lastOuting` is the latest with `outing_date < today`. Both joined to `courses`. |
-| `loadScores` | GET/POST | `{ success, scores: Score[] }` — optional `limit` (default 50, max 5000), `playerName`, `course`, `outingId` (only that outing's scores; Enter Group Score uses it). Each score has `playerId` and `timestamp`. |
-| `checkExistingScore` | GET/POST | `{ success, exists, score? }` — query/body: `playerName`, `course`. If multiple scores match, returns the **latest** by `score_timestamp`. |
+| `getNextOuting` | GET | `{ success, outing: null \| Outing, lastOuting: null \| Outing }` where `Outing` is `{ outingId, date, time, courseName, comps, clubName, courseUrl, courseMaploc, courseImage }`. `outing` is the earliest `outings` row with `outing_date >= today`; `lastOuting` is the latest with `outing_date < today` **in the current season** (null once a new season has started and none of its outings is past). Both joined to `courses`; `courseImage` is a file in `assets/images/clubs/`. Also returns `seasonYear` / `seasonLabel` of the current season. |
+| `loadScores` | GET/POST | `{ success, scores: Score[], seasonYear?, seasonLabel? }` — optional `limit` (default 50, max 5000), `playerName`, `course`, `outingId` (only that outing's scores, any season; Enter Group Score uses it). Without `outingId`: *season*, default `results`. Each score has `playerId` and `timestamp`. |
+| `checkExistingScore` | GET/POST | `{ success, exists, score? }` — query/body: `playerName`, `course`. Only the current season's scores (a course played again in a new season is a new score). If multiple scores match, returns the **latest** by `score_timestamp`. |
 | `saveScore` | POST | Body data: full score payload (`playerName`, `course`, `date`, …). Requires an existing outing for that date/course. Returns `{ success, message, timestamp }`. |
 | `deleteScore` | POST | Body data: `playerName`, `course`, `date`, `timestamp` (must match stored row). |
 | `listGalleryUploads` | GET/POST | `{ success, photos: { id, url, uploadedAt, byteSize }[] }` — Latest Uploads holding photos (`archived_at` is null), newest first, max 100. |

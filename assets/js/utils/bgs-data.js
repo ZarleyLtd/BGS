@@ -37,11 +37,12 @@ const BgsData = {
   },
 
   /**
-   * Course definitions for scorecard / leaderboard: { [courseName]: { pars, indexes } }
-   * @returns {Promise<{ success: boolean, courses: Object }>}
+   * Course definitions for scorecard / leaderboard: { [courseName]: { pars, indexes } }, for the season's outings.
+   * @param {string|number} [season] — a year, 'results' (the latest season with scores) or omitted (the current season)
+   * @returns {Promise<{ success: boolean, courses: Object, seasonYear: number, seasonLabel: string }>}
    */
-  getCourseDefs: function() {
-    return this.fetchJson("getCourseDefs");
+  getCourseDefs: function(season) {
+    return this.fetchJson("getCourseDefs", { season: season });
   },
 
   /**
@@ -65,18 +66,21 @@ const BgsData = {
 
   /**
    * Society row for botanic (`status` drives leaderboard overall: O10 / OAP when set).
+   * With `season`, `status` is that season's Overall settings.
+   * @param {string|number} [season] — a year, 'results' (the latest season with scores) or omitted (the current season)
    * @returns {Promise<{ success: boolean, society: Object }>}
    */
-  getSociety: function() {
-    return this.fetchJson("getSociety");
+  getSociety: function(season) {
+    return this.fetchJson("getSociety", { season: season });
   },
 
   /**
-   * All scheduled outings (date, time, course, comps, blurLeaderboard).
-   * @returns {Promise<{ success: boolean, outings: Array<{ outingId, date, time, courseName, comps, blurLeaderboard }> }>}
+   * The season's outings (date, time, course, comps, blurLeaderboard), with the season's key and label.
+   * @param {string|number} [season] — a year, 'results' (the latest season with scores) or omitted (the current season)
+   * @returns {Promise<{ success: boolean, seasonYear: number, seasonLabel: string, outings: Array<{ outingId, date, time, courseName, comps, blurLeaderboard }> }>}
    */
-  getOutings: function() {
-    return this.fetchJson("getOutings");
+  getOutings: function(season) {
+    return this.fetchJson("getOutings", { season: season });
   },
 
   /**

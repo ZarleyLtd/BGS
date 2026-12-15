@@ -24,7 +24,7 @@ const LeaderboardPage = {
       const courseParMap = {};
       try {
         if (typeof AppConfig !== 'undefined' && AppConfig.apiUrl && typeof CoursesLoader.loadFromApi === 'function') {
-          const loadedCourses = await CoursesLoader.loadFromApi();
+          const loadedCourses = await CoursesLoader.loadFromApi('results');
           if (loadedCourses && typeof loadedCourses === 'object') {
             for (const courseName of Object.keys(loadedCourses)) {
               const c = loadedCourses[courseName];
@@ -49,8 +49,11 @@ const LeaderboardPage = {
         console.warn('Leaderboard: failed to load courses/par data:', e);
       }
 
-      const scoresRes = await ApiClient.post('loadScores', { limit: 500 });
+      // The leaderboard shows the results season: the latest season with scores, so last season's final
+      // standings stay up until the new season's first score (bgs-api season.ts).
+      const scoresRes = await ApiClient.post('loadScores', { limit: 500, season: 'results' });
       const scores = (scoresRes && scoresRes.scores) ? scoresRes.scores : [];
+      this.seasonLabel = (scoresRes && scoresRes.seasonLabel) || '';
 
       if (!scores.length) {
         container.innerHTML = '<div class="no-scores"><p>No scores found.</p></div>';
@@ -63,7 +66,7 @@ const LeaderboardPage = {
       if (typeof BgsData !== 'undefined') {
         try {
           if (BgsData.getOutings) {
-            const outRes = await BgsData.getOutings();
+            const outRes = await BgsData.getOutings('results');
             outings = (outRes && outRes.outings) ? outRes.outings : [];
           }
         } catch (e) {
@@ -71,7 +74,7 @@ const LeaderboardPage = {
         }
         try {
           if (BgsData.getSociety) {
-            const socRes = await BgsData.getSociety();
+            const socRes = await BgsData.getSociety('results');
             societyRow = (socRes && socRes.society) ? socRes.society : null;
           }
         } catch (e) {
@@ -202,7 +205,7 @@ const LeaderboardPage = {
         const overallParts = [];
         overallParts.push('<div class="lb-section lb-section--overall">');
         overallParts.push('<div class="lb-section-title-row">');
-        overallParts.push('<h2 class="lb-section-title">Overall Leaders</h2>');
+        overallParts.push('<h2 class="lb-section-title">Overall Leaders' + (this.seasonLabel ? ' ' + this.escapeHtml(this.seasonLabel) : '') + '</h2>');
         overallParts.push('<button type="button" class="lb-info-btn" data-info-toggle aria-label="About Overall Leaders" aria-expanded="false" aria-controls="overall-leaders-info">i</button>');
         overallParts.push('</div>');
         overallParts.push('<p class="lb-subsection-title">' + this.escapeHtml(overallSubtitle) + '</p>');

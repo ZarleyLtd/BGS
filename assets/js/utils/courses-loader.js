@@ -3,14 +3,15 @@
 
 const CoursesLoader = {
   /**
-   * Load course defs from bgs-api (pars + indexes per course name).
+   * Load course defs from bgs-api (pars + indexes per course name) for a season's outings.
+   * @param {string|number} [season] — see BgsData.getCourseDefs (default: the current season)
    * @returns {Promise<Object>}
    */
-  loadFromApi: async function() {
+  loadFromApi: async function(season) {
     if (typeof BgsData === "undefined") {
       throw new Error("BgsData is not loaded");
     }
-    const json = await BgsData.getCourseDefs();
+    const json = await BgsData.getCourseDefs(season);
     const courses = json.courses || {};
     if (!courses || typeof courses !== "object") {
       throw new Error("No course data from bgs-api");

@@ -393,36 +393,8 @@ const ScorecardPage = {
     select.innerHTML = '<option value="">Select Course</option>';
 
     const courseKeysAll = Object.keys(this.courses || {});
-
-    // Only include courses that appear in the 2026 outings list.
-    // (Course is treated as the unique identifier for an outing.)
-    const courseKeysFromOutings2026 = new Set();
-    if (typeof OutingsConfig !== 'undefined' && Array.isArray(OutingsConfig.OUTINGS_2026)) {
-      const courseKeyByNorm = {};
-      for (const ck of courseKeysAll) {
-        courseKeyByNorm[this.normalizeCourseKey(ck)] = ck;
-      }
-
-      OutingsConfig.OUTINGS_2026.forEach(outing => {
-        if (!outing) return;
-
-        const candidates = [];
-        if (outing.courseName) candidates.push(outing.courseName);
-        if (outing.clubName && typeof OutingsConfig.mapClubNameToCourseKey === 'function') {
-          const mapped = OutingsConfig.mapClubNameToCourseKey(outing.clubName);
-          if (mapped) candidates.push(mapped);
-        }
-
-        for (let i = 0; i < candidates.length; i++) {
-          const cand = candidates[i];
-          const resolved = courseKeyByNorm[this.normalizeCourseKey(cand)];
-          if (resolved) courseKeysFromOutings2026.add(resolved);
-        }
-      });
-    }
-
-    const courseKeys =
-      courseKeysFromOutings2026.size > 0 ? [...courseKeysFromOutings2026].sort() : courseKeysAll.sort();
+    // getCourseDefs already returns only the courses on the current season's outings (bgs-api, season.ts).
+    const courseKeys = courseKeysAll.sort();
 
     courseKeys.forEach(courseName => {
       const option = document.createElement('option');
