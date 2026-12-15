@@ -378,10 +378,10 @@ async function loadScores(
   let seasonInfo: { seasonYear: number; seasonLabel: string } | null = null;
   let outingIds: string[] | null = null;
   if (!outingId) {
-    const ctx = await seasonContext(sb);
-    const season = resolveSeason(args.season, ctx, "results");
-    outingIds = seasonOutings(ctx, season).map((o) => o.outing_id);
-    seasonInfo = seasonFields(ctx, season);
+    const ctx = await Season.seasonContext(sb, SOCIETY_ID);
+    const season = Season.resolveSeason(args.season, ctx, "results");
+    outingIds = Season.seasonOutings(ctx, season).map((o) => o.outing_id);
+    seasonInfo = Season.seasonFields(ctx, season);
   }
 
   const preLimit = playerName && !course && !outingId ? Math.min(5000, Math.max(limit * 20, 200)) : limit;
@@ -409,8 +409,8 @@ async function checkExistingScore(
   if (!playerName || !course) return { success: true, exists: false };
 
   // Only this season's scores: a course played again in a new season is a new score.
-  const ctx = await seasonContext(sb);
-  const ids = seasonOutings(ctx, resolveSeason(args.season, ctx, "current")).map((o) => o.outing_id);
+  const ctx = await Season.seasonContext(sb, SOCIETY_ID);
+  const ids = Season.seasonOutings(ctx, Season.resolveSeason(args.season, ctx, "current")).map((o) => o.outing_id);
   const rows = await fetchScoresJoined(sb, 500, "", ids);
   const want = normalizeName(playerName);
   const matching = rows.filter(
@@ -718,10 +718,10 @@ async function getSociety(sb: ReturnType<typeof createClient>, args: Record<stri
   let status = data.status;
   let seasonInfo: { seasonYear: number; seasonLabel: string } | null = null;
   if (args.season != null && String(args.season) !== "") {
-    const ctx = await seasonContext(sb);
-    const season = resolveSeason(args.season, ctx, "current");
-    seasonInfo = seasonFields(ctx, season);
-    const frozen = await seasonStatus(sb, season);
+    const ctx = await Season.seasonContext(sb, SOCIETY_ID);
+    const season = Season.resolveSeason(args.season, ctx, "current");
+    seasonInfo = Season.seasonFields(ctx, season);
+    const frozen = await Season.seasonStatus(sb, SOCIETY_ID, season);
     if (frozen != null) status = frozen;
   }
   return {
@@ -741,88 +741,9 @@ async function getSociety(sb: ReturnType<typeof createClient>, args: Record<stri
   };
 }
 
-type SeasonOuting = { outing_id: string; outing_date: string; season: number };
-type SeasonContext = {
-  seasonEnd: string;
-  outings: SeasonOuting[]; // date ascending
-  current: number; // schedule season: next outing's, else the latest outing's
-  results: number; // the latest season with scores (falls back to current)
-};
-
-/**
- * Seasons for botanic (rule: season.ts). The schedule moves to a new season when its first outing is created;
- * results move when that season's first score is saved.
- */
-async function seasonContext(sb: ReturnType<typeof createClient>): Promise<SeasonContext> {
-  const [socRes, outRes] = await Promise.all([
-    sb.from("societies").select("season_end").eq("society_id", SOCIETY_ID).maybeSingle(),
-    sb.from("outings").select("outing_id, outing_date").eq("society_id", SOCIETY_ID).order("outing_date", { ascending: true }),
-  ]);
-  if (socRes.error) throw new Error(socRes.error.message);
-  if (outRes.error) throw new Error(outRes.error.message);
-  const seasonEnd = Season.normalizeSeasonEnd(socRes.data?.season_end) || Season.DEFAULT_SEASON_END;
-  const today = new Date().toISOString().slice(0, 10);
-  const outings: SeasonOuting[] = (outRes.data || []).map((o: any) => {
-    const date = toDateString(o.outing_date);
-    return { outing_id: o.outing_id, outing_date: date, season: Season.seasonOf(date, seasonEnd) ?? 0 };
-  });
-  const next = outings.find((o) => o.outing_date >= today);
-  const latest = outings[outings.length - 1];
-  const current = next?.season || latest?.season || Season.seasonOf(today, seasonEnd) || new Date().getUTCFullYear();
-
-  let results = current;
-  const seasons = Array.from(new Set(outings.map((o) => o.season))).filter((y) => y && y <= current).sort((a, b) => b - a);
-  for (const y of seasons) {
-    const ids = outings.filter((o) => o.season === y).map((o) => o.outing_id);
-    const { data, error } = await sb.from("scores").select("outing_id").eq("society_id", SOCIETY_ID).in("outing_id", ids).limit(1);
-    if (error) throw new Error(error.message);
-    if (data && data.length) {
-      results = y;
-      break;
-    }
-  }
-  return { seasonEnd, outings, current, results };
-}
-
-/** `season`: a year, "results", "current", or empty for `fallback`. */
-function resolveSeason(raw: unknown, ctx: SeasonContext, fallback: "current" | "results"): number {
-  const v = String(raw ?? "").trim().toLowerCase();
-  if (v === "results") return ctx.results;
-  if (v === "current") return ctx.current;
-  const n = parseInt(v, 10);
-  if (/^\d{4}$/.test(v) && Number.isFinite(n)) return n;
-  return fallback === "results" ? ctx.results : ctx.current;
-}
-
-function seasonOutings(ctx: SeasonContext, season: number): SeasonOuting[] {
-  return ctx.outings.filter((o) => o.season === season);
-}
-
-function seasonFields(ctx: SeasonContext, season: number) {
-  return {
-    seasonYear: season,
-    seasonLabel: Season.seasonLabel(season, seasonOutings(ctx, season).map((o) => o.outing_date)),
-  };
-}
-
-/** The season's frozen Overall settings, or null (no row, or theGolfApp's table isn't there yet). */
-async function seasonStatus(sb: ReturnType<typeof createClient>, season: number): Promise<string | null> {
-  const { data, error } = await sb
-    .from("society_season_settings")
-    .select("status")
-    .eq("society_id", SOCIETY_ID)
-    .eq("season_year", season)
-    .maybeSingle();
-  if (error) {
-    console.warn("society_season_settings:", error.message);
-    return null;
-  }
-  return data ? String(data.status ?? "") : null;
-}
-
 async function getOutingsList(sb: ReturnType<typeof createClient>, args: Record<string, unknown> = {}) {
-  const ctx = await seasonContext(sb);
-  const season = resolveSeason(args.season, ctx, "current");
+  const ctx = await Season.seasonContext(sb, SOCIETY_ID);
+  const season = Season.resolveSeason(args.season, ctx, "current");
   const range = Season.seasonRange(season, ctx.seasonEnd);
   const { data, error } = await sb
     .from("outings")
@@ -836,7 +757,7 @@ async function getOutingsList(sb: ReturnType<typeof createClient>, args: Record<
   if (error) throw new Error(error.message);
   return {
     success: true,
-    ...seasonFields(ctx, season),
+    ...Season.seasonFields(ctx, season),
     outings: (data || []).map((row: Record<string, unknown>) => ({
       outingId: row.outing_id,
       date: toDateString(row.outing_date),
@@ -879,8 +800,8 @@ async function getEditorNotesRows(sb: ReturnType<typeof createClient>) {
 }
 
 async function getCourseDefsObject(sb: ReturnType<typeof createClient>, args: Record<string, unknown> = {}) {
-  const ctx = await seasonContext(sb);
-  const season = resolveSeason(args.season, ctx, "current");
+  const ctx = await Season.seasonContext(sb, SOCIETY_ID);
+  const season = Season.resolveSeason(args.season, ctx, "current");
   const range = Season.seasonRange(season, ctx.seasonEnd);
   const { data: outings, error: oErr } = await sb
     .from("outings")
@@ -904,7 +825,7 @@ async function getCourseDefsObject(sb: ReturnType<typeof createClient>, args: Re
     const { pars, indexes } = parseParIndx(row.par_indx || "");
     coursesOut[row.course_name] = { pars, indexes };
   }
-  return { success: true, ...seasonFields(ctx, season), courses: coursesOut };
+  return { success: true, ...Season.seasonFields(ctx, season), courses: coursesOut };
 }
 
 async function getSocietyPlayers(sb: ReturnType<typeof createClient>) {
@@ -1026,7 +947,7 @@ async function outingWithCourse(sb: ReturnType<typeof createClient>, o: OutingRo
  */
 async function getNextOuting(sb: ReturnType<typeof createClient>) {
   const today = new Date().toISOString().slice(0, 10);
-  const ctx = await seasonContext(sb);
+  const ctx = await Season.seasonContext(sb, SOCIETY_ID);
   const range = Season.seasonRange(ctx.current, ctx.seasonEnd);
   const cols = "outing_id, outing_date, outing_time, course_name, comps";
   const [nextRes, lastRes] = await Promise.all([
@@ -1053,7 +974,7 @@ async function getNextOuting(sb: ReturnType<typeof createClient>) {
 
   return {
     success: true,
-    ...seasonFields(ctx, ctx.current),
+    ...Season.seasonFields(ctx, ctx.current),
     outing: next ? await outingWithCourse(sb, next) : null,
     lastOuting: last ? await outingWithCourse(sb, last) : null,
   };
