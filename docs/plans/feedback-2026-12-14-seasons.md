@@ -131,20 +131,20 @@ Before Part B:
 #### Part A: today, before adding anything (all 2026)
 
 **BGS**
-- [ ] **Menu:** every page's menu says **Outings**, not "Outings for 2026".
-- [ ] **Old address:** `outings-2026.html` redirects to `outings.html`.
-- [ ] **Outings page:** titled **Outings for 2026**, with 9 cards, each with a course photo (no printed date) and the date and time underneath.
-- [ ] **Home page:** the Next Outing section is hidden, because the last outing (17 Oct) was more than 14 days ago; same as before these changes.
-- [ ] **Leaderboard:** **Overall Leaders 2026**, the same standings as before.
-- [ ] **Scorecard:** the course list has the 9 courses. With your own player and Corballis, it finds your existing 2026 Corballis score, as before.
-- [ ] **Enter Group Score** (connected): offers the 2026 courses.
-- [ ] **Handicap history:** unchanged, with all years.
+- [x] **Menu:** every page's menu says **Outings**, not "Outings for 2026".
+- [x] **Old address:** `outings-2026.html` redirects to `outings.html`.
+- [x] **Outings page:** titled **Outings for 2026**, with 9 cards, each with a course photo (no printed date) and the date and time underneath.
+- [x] **Home page:** the Next Outing section is hidden, because the last outing (17 Oct) was more than 14 days ago; same as before these changes.
+- [x] **Leaderboard:** **Overall Leaders 2026**, the same standings as before.
+- [x] **Scorecard:** the course list has the 9 courses. With your own player and Corballis, it finds your existing 2026 Corballis score, as before.
+- [x] **Enter Group Score** (connected): offers the 2026 courses.
+- [x] **Handicap history:** unchanged, with all years.
 
 **theGolfApp (Botanic)**
-- [ ] **No year picker:** outings, leaderboard and all results show no Season dropdown (only one season so far), and their content is unchanged.
-- [ ] **Course photos:** the outings page and Next Outing card show the photos instead of the default banner.
-- [ ] **Profile:** Society admin → Profile shows **Season ends on 31 December**.
-- [ ] **Courses page:** edit Corballis. **Image file** shows `Corballis.png` with a preview. Change only the URL and save, reopen, and the image is still there. Put the URL back.
+- [x] **No year picker:** outings, leaderboard and all results show no Season dropdown (only one season so far), and their content is unchanged.
+- [x] **Course photos:** the outings page and Next Outing card show the photos instead of the default banner.
+- [x] **Profile:** Society admin → Profile shows **Season ends on 31 December**.
+- [x] **Courses page:** edit Corballis. **Image file** shows `Corballis.png` with a preview. Change only the URL and save, reopen, and the image is still there. Put the URL back.
 
 #### Part B: the 2027 test
 
