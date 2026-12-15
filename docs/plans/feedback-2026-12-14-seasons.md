@@ -8,6 +8,8 @@ Split from [feedback-2026-12-14.md](feedback-2026-12-14.md) to be built as its o
 
 Decision made in review (by the reporter, mrjohnpower): copy nothing; filter by year. BGS shows the current season only, and theGolfApp shows every year through a year picker. Settle the open questions below before building.
 
+**Status (15 Dec 2026):** BGS part built and live (`2084e6f`, `bgs-api` deployed). theGolfApp items 1 and 2 are live; items 3 (year picker) and 4 (per-season settings) are next. **Still to run:** the 2027 switchover test (*Verify* steps 2-4: a temporary 2027 outing and score for `botanic`, then deleted), at a quiet time, since BGS shows 2027 while they exist.
+
 Builds on item 1 of [feedback-2026-12-14.md](feedback-2026-12-14.md#item-1-next-outing-after-the-season-ends) (`getNextOuting` returning `lastOuting`), built in b8884af.
 
 ---
